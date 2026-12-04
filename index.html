@@ -2,7 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fun Zone Arcade</title>
 <style>
 :root{color-scheme:dark;--bg:#101229;--panel:#1b2042;--line:#343b6b;--lime:#c9ff62;--pink:#ff78c8;--text:#f7f7ff;--muted:#b8bddc}
-*{box-sizing:border-box}body{margin:0;padding:22px;background:radial-gradient(circle at 50% -10%,#39336f,#171a38 48%,#0c0e20);color:var(--text);font:16px system-ui,Arial,sans-serif}.wrap{max-width:1100px;margin:auto}header{text-align:center;padding:24px 0}h1{font-size:clamp(2.5rem,8vw,5rem);line-height:1;margin:8px}h1 span{color:var(--pink)}.tag{color:var(--lime);letter-spacing:.2em;font-weight:900}.muted,p{color:var(--muted)}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0}.card{background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:16px;color:inherit;text-align:left;cursor:pointer;min-height:125px}.card:hover,.card.active{border-color:var(--lime);transform:translateY(-2px);background:#ffffff18}.emoji{font-size:2.3rem}.card h3{margin:6px 0}.card p{font-size:.85rem;margin:0}.panel{background:#ffffff0d;border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center;min-height:290px}.action{border:0;border-radius:30px;padding:12px 20px;background:var(--lime);color:#171b26;font-weight:900;cursor:pointer;margin:5px}.choice{border:1px solid var(--line);background:#303862;color:white;border-radius:12px;padding:12px 18px;margin:5px;cursor:pointer;font:inherit}.choice:hover{border-color:var(--lime)}#play{margin:18px auto;max-width:650px}.big{font-size:3rem}.stat{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:7px 12px;margin:4px;color:var(--lime)}footer{text-align:center;color:#777fa9;margin:22px;font-size:.85rem}
+*{box-sizing:border-box}body{margin:0;padding:22px;background:radial-gradient(circle at 50% -10%,#39336f,#171a38 48%,#0c0e20);color:var(--text);font:16px system-ui,Arial,sans-serif}.wrap{max-width:1100px;margin:auto}header{text-align:center;padding:24px 0}h1{font-size:clamp(2.5rem,8vw,5rem);line-height:1;margin:8px}h1 span{color:var(--pink)}.tag{color:var(--lime);letter-spacing:.2em;font-weight:900}.muted,p{color:var(--muted)}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0}.card{background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:16px;color:inherit;text-align:left;cursor:pointer;min-height:125px}.card:hover,.card.active{border-color:var(--lime);transform:translateY(-2px);background:#ffffff18}.emoji{font-size:2.3rem}.card h3{margin:6px 0}.card p{font-size:.85rem;margin:0}.panel{background:#ffffff0d;border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center;min-height:290px}.action{border:0;border-radius:30px;padding:12px 20px;background:var(--lime);color:#171b26;font-weight:900;cursor:pointer;margin:5px}.choice{border:1px solid var(--line);background:#303862;color:white;border-radius:12px;padding:12px 18px;margin:5px;cursor:pointer;font:inherit}.choice:hover{border-color:var(--lime)}#play{margin:18px auto;max-width:650px}.big{font-size:3rem}.stat{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:7px 12px;margin:4px;color:var(--lime)}
+.football-field{background:repeating-linear-gradient(90deg,#176b42 0 10%,#1d7b4c 10% 20%);border:4px solid #e7f5dc;border-radius:14px;padding:18px 10px;margin:14px auto;max-width:560px;color:white;text-shadow:1px 2px #123;font-weight:900}
+.football-field .yard{font-size:1.1rem;letter-spacing:.12em;padding:10px;border-top:2px dashed #d7f4df;border-bottom:2px dashed #d7f4df}
+.football-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+footer{text-align:center;color:#777fa9;margin:22px;font-size:.85rem}
 </style></head><body><main class="wrap"><header><div class="tag">WELCOME TO YOUR</div><h1>FUN ZONE <span>ARCADE</span> 🎮</h1><p>38 arcade games + Retro Bowl. Pick one, play, and beat your best score!</p></header>
 <h2>🎲 Choose your game</h2><nav class="games" id="games"></nav>
 <section class="panel"><div class="stat" id="score">Score: 0</div><div class="stat" id="best">Best: 0</div><h2 id="title">Choose a game to begin!</h2><div id="play"><div class="big">🕹️</div><p>Pick any game card above to start playing.</p></div><p id="result" aria-live="polite">Ready when you are!</p></section><footer>FUN ZONE ARCADE · Have fun! ✨</footer></main>
@@ -15,6 +19,39 @@ const root=document.querySelector('#games'),play=document.querySelector('#play')
 games.forEach((g,i)=>{let b=document.createElement('button');b.className='card';b.innerHTML='<div class="emoji">'+g[0]+'</div><h3>'+g[1]+'</h3><p>'+g[2]+'</p>';b.onclick=()=>start(i);root.append(b)});
 let rb=document.createElement('a');rb.className='card';rb.href='https://poki.com/en/g/retro-bowl';rb.target='_blank';rb.rel='noopener noreferrer';rb.style.textDecoration='none';rb.innerHTML='<div class="emoji">🏈</div><h3>Retro Bowl</h3><p>Open the official browser game on Poki.</p>';root.append(rb);
 let rbc=document.createElement('a');rbc.className='card';rbc.href='https://poki.com/en/g/retro-bowl-college';rbc.target='_blank';rbc.rel='noopener noreferrer';rbc.style.textDecoration='none';rbc.innerHTML='<div class="emoji">🏈🎓</div><h3>Retro Bowl College</h3><p>Build a college football team and play on Poki.</p>';root.append(rbc);
+const gridironGameCard=document.createElement('button');gridironGameCard.type='button';gridironGameCard.className='card';gridironGameCard.innerHTML='<div class="emoji">🏈🕹️</div><h3>Gridiron Drive</h3><p>Play your own retro-style football game right here!</p>';gridironGameCard.onclick=startGridiron;root.append(gridironGameCard);
+
+
+let gd={yard:20,down:1,need:10,points:0,plays:0,ended:false};
+function startGridiron(){
+ current=-2;score=0;gd={yard:20,down:1,need:10,points:0,plays:0,ended:false};
+ document.querySelectorAll('.card').forEach(b=>b.classList.remove('active'));gridironGameCard.classList.add('active');
+ document.querySelector('#title').textContent='🏈 Gridiron Drive';document.querySelector('#score').textContent='Points: 0';document.querySelector('#best').textContent='Drive: 0';document.querySelector('#result').textContent='Pick a play and drive down the field!';
+ renderGridiron('You have the ball at your own 20-yard line. Get to the end zone!');
+}
+function renderGridiron(message){
+ const pct=Math.min(100,gd.yard);
+ play.innerHTML='<div class="football-field"><div>🏟️ YOUR TEAM vs. THE VISITORS</div><div class="yard">🏈 BALL AT '+gd.yard+' YARD LINE</div><div>DOWN '+gd.down+' &nbsp; | &nbsp; '+gd.need+' YARDS TO FIRST</div></div><p><strong>'+message+'</strong></p><div class="football-actions"><button class="choice" id="gRun">🏃 Run</button><button class="choice" id="gShort">🎯 Short pass</button><button class="choice" id="gDeep">🚀 Deep pass</button></div><p id="gStats">Score: '+gd.points+' · Plays: '+gd.plays+'</p><button class="action" id="gReset">Restart drive</button>';
+ if(gd.ended){play.querySelectorAll('.football-actions button').forEach(b=>b.disabled=true)}
+ const run=document.querySelector('#gRun'),short=document.querySelector('#gShort'),deep=document.querySelector('#gDeep');
+ if(run)run.onclick=()=>gridironPlay('run');if(short)short.onclick=()=>gridironPlay('short');if(deep)deep.onclick=()=>gridironPlay('deep');
+ document.querySelector('#gReset').onclick=startGridiron;
+ document.querySelector('#score').textContent='Points: '+gd.points;document.querySelector('#best').textContent='Plays: '+gd.plays;
+}
+function gridironPlay(kind){
+ if(gd.ended)return;gd.plays++;let gain=0,msg='';
+ const roll=Math.random();
+ if(kind==='run'){if(roll<.82){gain=2+Math.floor(Math.random()*8);msg='Nice run! You gained '+gain+' yards.'}else{msg='The defense stopped the run. No gain.'}}
+ if(kind==='short'){if(roll<.76){gain=4+Math.floor(Math.random()*10);msg='Pass complete! '+gain+' yards.'}else if(roll>.95){msg='The defense intercepted the pass! Turnover.';gridironTurnover();return}else{msg='Incomplete pass.'}}
+ if(kind==='deep'){if(roll<.48){gain=12+Math.floor(Math.random()*20);msg='Big completion! '+gain+' yards.'}else if(roll>.88){msg='Intercepted! The other team takes over.';gridironTurnover();return}else{msg='The deep pass falls incomplete.'}}
+ gd.yard+=gain;gd.need-=gain;
+ if(gd.yard>=100){gd.points+=7;gd.yard=20;gd.down=1;gd.need=10;msg+=' TOUCHDOWN! +7 points. New drive starts at the 20.'}
+ else if(gd.need<=0){gd.down=1;gd.need=Math.min(10,100-gd.yard);msg+=' First down!'}
+ else{gd.down++;if(gd.down>4){msg+=' Fourth down — turnover on downs.';gridironTurnover();return}}
+ document.querySelector('#result').textContent=msg;renderGridiron(msg);
+}
+function gridironTurnover(){gd.yard=20;gd.down=1;gd.need=10;renderGridiron('Change of possession! Your defense got the ball back. Start a new drive.')}
+
 function finish(ok,msg){if(ok){score++;bests[current]=Math.max(bests[current]||0,score)}document.querySelector('#score').textContent='Score: '+score;document.querySelector('#best').textContent='Best: '+(bests[current]||0);document.querySelector('#result').textContent=(ok?'✅ Great job! ':'Try again! ')+msg;play.querySelectorAll('button').forEach(b=>b.disabled=true)}
 function buttons(arr,right){arr.forEach(v=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>finish(v===right,'Answer: '+right);play.append(b)})}
 function start(i){current=i;score=0;document.querySelectorAll('.card').forEach((b,n)=>b.classList.toggle('active',n===i));document.querySelector('#title').textContent=games[i][0]+' '+games[i][1];document.querySelector('#score').textContent='Score: 0';document.querySelector('#best').textContent='Best: '+(bests[i]||0);document.querySelector('#result').textContent='Ready!';play.innerHTML='<p>'+games[i][2]+'</p><button class="action" id="go">Play '+games[i][1]+'</button>';document.querySelector('#go').onclick=()=>round(i)}
