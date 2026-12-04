@@ -6,6 +6,10 @@
 .football-field{background:repeating-linear-gradient(90deg,#176b42 0 10%,#1d7b4c 10% 20%);border:4px solid #e7f5dc;border-radius:14px;padding:18px 10px;margin:14px auto;max-width:560px;color:white;text-shadow:1px 2px #123;font-weight:900}
 .football-field .yard{font-size:1.1rem;letter-spacing:.12em;padding:10px;border-top:2px dashed #d7f4df;border-bottom:2px dashed #d7f4df}
 .football-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.campus-score{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;background:#101a32;border:1px solid #54658b;border-radius:12px;padding:12px;margin:12px auto;max-width:560px}
+.campus-score strong{color:#d9ff79}.campus-field{max-width:560px;margin:12px auto;padding:16px 10px;border:3px solid #f2f4df;border-radius:12px;background:repeating-linear-gradient(90deg,#14653e 0 9%,#1a7548 9% 18%);color:#fff;text-shadow:1px 1px #123;font-weight:800}
+.campus-field .line{border-top:2px dashed #d5f0db;padding:12px 4px;margin-top:8px}
+
 footer{text-align:center;color:#777fa9;margin:22px;font-size:.85rem}
 </style></head><body><main class="wrap"><header><div class="tag">WELCOME TO YOUR</div><h1>FUN ZONE <span>ARCADE</span> 🎮</h1><p>38 arcade games + Retro Bowl. Pick one, play, and beat your best score!</p></header>
 <h2>🎲 Choose your game</h2><nav class="games" id="games"></nav>
@@ -19,6 +23,8 @@ const root=document.querySelector('#games'),play=document.querySelector('#play')
 games.forEach((g,i)=>{let b=document.createElement('button');b.className='card';b.innerHTML='<div class="emoji">'+g[0]+'</div><h3>'+g[1]+'</h3><p>'+g[2]+'</p>';b.onclick=()=>start(i);root.append(b)});
 let rb=document.createElement('a');rb.className='card';rb.href='https://poki.com/en/g/retro-bowl';rb.target='_blank';rb.rel='noopener noreferrer';rb.style.textDecoration='none';rb.innerHTML='<div class="emoji">🏈</div><h3>Retro Bowl</h3><p>Open the official browser game on Poki.</p>';root.append(rb);
 let rbc=document.createElement('a');rbc.className='card';rbc.href='https://poki.com/en/g/retro-bowl-college';rbc.target='_blank';rbc.rel='noopener noreferrer';rbc.style.textDecoration='none';rbc.innerHTML='<div class="emoji">🏈🎓</div><h3>Retro Bowl College</h3><p>Build a college football team and play on Poki.</p>';root.append(rbc);
+const campusCard=document.createElement('button');campusCard.type='button';campusCard.className='card';campusCard.innerHTML='<div class="emoji">🏈🏫</div><h3>Campus Gridiron: Dynasty</h3><p>Choose a college, play games, recruit talent, and chase a championship!</p>';campusCard.onclick=startCampusDynasty;root.append(campusCard);
+
 const gridironGameCard=document.createElement('button');gridironGameCard.type='button';gridironGameCard.className='card';gridironGameCard.innerHTML='<div class="emoji">🏈🕹️</div><h3>Gridiron Drive</h3><p>Play your own retro-style football game right here!</p>';gridironGameCard.onclick=startGridiron;root.append(gridironGameCard);
 
 
@@ -52,7 +58,68 @@ function gridironPlay(kind){
 }
 function gridironTurnover(){gd.yard=20;gd.down=1;gd.need=10;renderGridiron('Change of possession! Your defense got the ball back. Start a new drive.')}
 
-function finish(ok,msg){if(ok){score++;bests[current]=Math.max(bests[current]||0,score)}document.querySelector('#score').textContent='Score: '+score;document.querySelector('#best').textContent='Best: '+(bests[current]||0);document.querySelector('#result').textContent=(ok?'✅ Great job! ':'Try again! ')+msg;play.querySelectorAll('button').forEach(b=>b.disabled=true)}
+
+const campusTeams=[{name:'Lakeview Tech',short:'LVT',power:7},{name:'Canyon State',short:'CST',power:6},{name:'North Metro',short:'NMT',power:5},{name:'Pine Valley',short:'PVT',power:4}];
+let cd={team:null,record:[0,0],stars:1,week:1,quarter:1,clock:15,user:0,cpu:0,drive:0,down:1,need:10,ball:20,plays:0,finished:false};
+function startCampusDynasty(){
+ current=-3;score=0;cd={team:null,record:[0,0],stars:1,week:1,quarter:1,clock:15,user:0,cpu:0,drive:0,down:1,need:10,ball:20,plays:0,finished:false};
+ document.querySelectorAll('.card').forEach(b=>b.classList.remove('active'));campusCard.classList.add('active');
+ document.querySelector('#title').textContent='🏈 Campus Gridiron: Dynasty';
+ document.querySelector('#score').textContent='Season: 0-0';document.querySelector('#best').textContent='Recruit stars: 1';
+ document.querySelector('#result').textContent='Pick your college team to begin a new season.';
+ play.innerHTML='<h3>Choose your college</h3><p>Every school starts with a different team rating.</p>'+campusTeams.map((t,i)=>'<button class="choice" data-team="'+i+'">'+t.name+' · Rating '+t.power+'/10</button>').join('');
+ play.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{cd.team=campusTeams[Number(b.dataset.team)];campusKickoff()});
+}
+function campusKickoff(){
+ cd.user=0;cd.cpu=0;cd.quarter=1;cd.clock=15;cd.drive=0;cd.down=1;cd.need=10;cd.ball=20;cd.plays=0;cd.finished=false;
+ document.querySelector('#result').textContent=cd.team.name+' takes the field! First game of the season.';
+ campusRender('Kickoff! Choose a play to start your first drive.');
+}
+function campusRender(msg){
+ const opp=campusTeams[(campusTeams.findIndex(t=>t.name===cd.team.name)+cd.week)%campusTeams.length];
+ play.innerHTML='<div class="campus-score"><div><strong>'+cd.team.short+'</strong><br><span>'+cd.user+'</span></div><div>Q'+cd.quarter+' · '+cd.clock+':00<br><small>WEEK '+cd.week+'</small></div><div><strong>'+opp.short+'</strong><br><span>'+cd.cpu+'</span></div></div><div class="campus-field"><div>🏟️ '+cd.team.name+' vs. '+opp.name+'</div><div class="line">🏈 Ball at your '+cd.ball+' yard line</div><div>DOWN '+cd.down+' · '+cd.need+' TO GO</div></div><p><strong>'+msg+'</strong></p><div class="football-actions"><button class="choice" id="cRun">🏃 Power run</button><button class="choice" id="cPass">🎯 Quick pass</button><button class="choice" id="cLong">🚀 Long pass</button><button class="choice" id="cKick">🦶 Field goal</button></div><p>Team rating: '+(cd.team.power+cd.stars)+'/10 · Recruiting stars: '+cd.stars+'</p><button class="action" id="cQuit">Restart season</button>';
+ if(cd.finished)play.querySelectorAll('.football-actions button').forEach(b=>b.disabled=true);
+ const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn};
+ bind('cRun',()=>campusPlay('run'));bind('cPass',()=>campusPlay('pass'));bind('cLong',()=>campusPlay('long'));bind('cKick',()=>campusPlay('kick'));bind('cQuit',startCampusDynasty);
+ document.querySelector('#score').textContent='Season: '+cd.record[0]+'-'+cd.record[1];
+ document.querySelector('#best').textContent='Recruit stars: '+cd.stars;
+}
+function campusPlay(type){
+ if(cd.finished)return;let roll=Math.random(),gain=0,msg='';
+ if(type==='kick'){
+  if(cd.ball>=65){msg=roll<.78?'Field goal is GOOD! +3 points.':'The kick misses!';if(roll<.78)cd.user+=3;campusNextDrive(msg);return}
+  msg='You are too far away to try a field goal. Choose a run or pass.';campusRender(msg);return;
+ }
+ cd.plays++;
+ const boost=(cd.team.power+cd.stars-7)*.018;
+ if(type==='run'){if(roll<Math.min(.9,.72+boost)){gain=2+Math.floor(Math.random()*8);msg='The running back finds a gap for '+gain+' yards!'}else msg='The defense closes the gap. No gain.'}
+ if(type==='pass'){if(roll<Math.min(.9,.7+boost)){gain=5+Math.floor(Math.random()*11);msg='Pass complete for '+gain+' yards!'}else if(roll>.94){msg='Intercepted! Turnover.';campusNextDrive(msg);return}else msg='Pass incomplete.'}
+ if(type==='long'){if(roll<Math.min(.75,.42+boost)){gain=14+Math.floor(Math.random()*24);msg='Huge catch downfield for '+gain+' yards!'}else if(roll>.86){msg='The defense picks it off. Turnover.';campusNextDrive(msg);return}else msg='The long pass is incomplete.'}
+ cd.ball+=gain;cd.need-=gain;
+ if(cd.ball>=100){cd.user+=7;msg+=' TOUCHDOWN! +7 points!';campusNextDrive(msg);return}
+ if(cd.need<=0){cd.down=1;cd.need=Math.min(10,100-cd.ball);msg+=' First down!'}
+ else cd.down++;
+ if(cd.down>4){msg+=' Turnover on downs.';campusNextDrive(msg);return}
+ campusRender(msg);
+}
+function campusNextDrive(msg){
+ // Simulate the opponent's possession and advance the quarter.
+ const oppRating=campusTeams[(campusTeams.findIndex(t=>t.name===cd.team.name)+cd.week)%campusTeams.length].power;
+ const chance=Math.max(.18,Math.min(.62,.38+(oppRating-cd.team.power-cd.stars)*.035));
+ const r=Math.random();if(r<chance)cd.cpu+=r<chance*.22?7:3;
+ cd.drive++;cd.quarter=Math.min(4,Math.floor(cd.drive/2)+1);cd.clock=15;
+ if(cd.drive>=8){cd.finished=true;const win=cd.user>cd.cpu;if(cd.user===cd.cpu)cd.user+=3;const won=cd.user>cd.cpu;if(won)cd.record[0]++;else cd.record[1]++;
+  const summary=cd.team.name+' finished '+(won?'with a WIN':'with a loss')+'! Final score: '+cd.user+'–'+cd.cpu+'. Season record: '+cd.record[0]+'-'+cd.record[1]+'.';
+  document.querySelector('#result').textContent=summary;
+  play.innerHTML='<h3>'+ (won?'🏆 Victory!':'📣 Final whistle!')+'</h3><div class="campus-score"><strong>'+cd.team.short+' '+cd.user+'</strong><span>FINAL</span><strong>'+cd.cpu+' Opponent</strong></div><p>'+summary+'</p><p>Recruit a new player to improve your team before the next game.</p><button class="action" id="cRecruit">⭐ Recruit talent</button> <button class="choice" id="cNext">Next game</button>';
+  document.getElementById('cRecruit').onclick=()=>{cd.stars=Math.min(5,cd.stars+1);document.querySelector('#result').textContent='Great recruit! Your team rating improved.';document.getElementById('cRecruit').disabled=true;};
+  document.getElementById('cNext').onclick=()=>{cd.week++;campusKickoff()};
+  document.querySelector('#score').textContent='Season: '+cd.record[0]+'-'+cd.record[1];document.querySelector('#best').textContent='Recruit stars: '+cd.stars;
+  return;
+ }
+ cd.ball=20;cd.down=1;cd.need=10;cd.plays=0;campusRender(msg+' The opponent had its possession. Your offense is back on the field!');
+}
+\nfunction finish(ok,msg){if(ok){score++;bests[current]=Math.max(bests[current]||0,score)}document.querySelector('#score').textContent='Score: '+score;document.querySelector('#best').textContent='Best: '+(bests[current]||0);document.querySelector('#result').textContent=(ok?'✅ Great job! ':'Try again! ')+msg;play.querySelectorAll('button').forEach(b=>b.disabled=true)}
 function buttons(arr,right){arr.forEach(v=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>finish(v===right,'Answer: '+right);play.append(b)})}
 function start(i){current=i;score=0;document.querySelectorAll('.card').forEach((b,n)=>b.classList.toggle('active',n===i));document.querySelector('#title').textContent=games[i][0]+' '+games[i][1];document.querySelector('#score').textContent='Score: 0';document.querySelector('#best').textContent='Best: '+(bests[i]||0);document.querySelector('#result').textContent='Ready!';play.innerHTML='<p>'+games[i][2]+'</p><button class="action" id="go">Play '+games[i][1]+'</button>';document.querySelector('#go').onclick=()=>round(i)}
 function round(i){play.innerHTML='';let r=Math.random,rand=a=>a[Math.floor(r()*a.length)],num=()=>Math.floor(r()*20)+1;let types=['pick','math','word','color','count','direction','odd'];let type=i===0||i===3||i===10?'reaction':i===1?'snake':i===2||i===22||i===30?'memory':rand(types);if(type==='math'){let a=num(),b=num(),n=a+b;play.innerHTML='<h3>'+a+' + '+b+' = ?</h3>';buttons([n,n+2,n-1].map(String),String(n))}
