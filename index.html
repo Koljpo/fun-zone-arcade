@@ -9,6 +9,13 @@
 .campus-score{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;background:#101a32;border:1px solid #54658b;border-radius:12px;padding:12px;margin:12px auto;max-width:560px}
 .campus-score strong{color:#d9ff79}.campus-field{max-width:560px;margin:12px auto;padding:16px 10px;border:3px solid #f2f4df;border-radius:12px;background:repeating-linear-gradient(90deg,#14653e 0 9%,#1a7548 9% 18%);color:#fff;text-shadow:1px 1px #123;font-weight:800}
 .campus-field .line{border-top:2px dashed #d5f0db;padding:12px 4px;margin-top:8px}
+#play.campus-screen{max-width:none;width:100%;min-height:75vh}
+.campus-screen .campus-field{max-width:100%;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;padding:22px;background:repeating-linear-gradient(90deg,#14653e 0 9%,#1a7548 9% 18%)}
+.campus-players{display:flex;justify-content:space-around;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0}
+.campus-player{font-size:1.15rem;min-width:120px;min-height:100px;border:3px solid #f7f2d5;border-radius:18px;background:#26365f;color:white;font-weight:900;cursor:pointer;box-shadow:0 5px #101a32}
+.campus-player span{display:block;font-size:2.5rem}.campus-player:active{transform:translateY(4px);box-shadow:0 1px #101a32}
+.campus-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+
 
 footer{text-align:center;color:#777fa9;margin:22px;font-size:.85rem}
 </style></head><body><main class="wrap"><header><div class="tag">WELCOME TO YOUR</div><h1>FUN ZONE <span>ARCADE</span> 🎮</h1><p>38 arcade games + Retro Bowl. Pick one, play, and beat your best score!</p></header>
@@ -77,10 +84,15 @@ function campusKickoff(){
 }
 function campusRender(msg){
  const opp=campusTeams[(campusTeams.findIndex(t=>t.name===cd.team.name)+cd.week)%campusTeams.length];
- play.innerHTML='<div class="campus-score"><div><strong>'+cd.team.short+'</strong><br><span>'+cd.user+'</span></div><div>Q'+cd.quarter+' · '+cd.clock+':00<br><small>WEEK '+cd.week+'</small></div><div><strong>'+opp.short+'</strong><br><span>'+cd.cpu+'</span></div></div><div class="campus-field"><div>🏟️ '+cd.team.name+' vs. '+opp.name+'</div><div class="line">🏈 Ball at your '+cd.ball+' yard line</div><div>DOWN '+cd.down+' · '+cd.need+' TO GO</div></div><p><strong>'+msg+'</strong></p><div class="football-actions"><button class="choice" id="cRun">🏃 Power run</button><button class="choice" id="cPass">🎯 Quick pass</button><button class="choice" id="cLong">🚀 Long pass</button><button class="choice" id="cKick">🦶 Field goal</button></div><p>Team rating: '+(cd.team.power+cd.stars)+'/10 · Recruiting stars: '+cd.stars+'</p><button class="action" id="cQuit">Restart season</button>';
- if(cd.finished)play.querySelectorAll('.football-actions button').forEach(b=>b.disabled=true);
+ play.classList.add('campus-screen');
+ play.innerHTML='<div class="campus-score"><div><strong>'+cd.team.short+'</strong><br><span>'+cd.user+'</span></div><div>Q'+cd.quarter+' · '+cd.clock+':00<br><small>WEEK '+cd.week+'</small></div><div><strong>'+opp.short+'</strong><br><span>'+cd.cpu+'</span></div></div><div class="campus-field"><div>🏟️ '+cd.team.name+' vs. '+opp.name+'</div><div class="line">🏈 Ball at your '+cd.ball+' yard line · DOWN '+cd.down+' · '+cd.need+' TO GO</div><div class="campus-players"><button class="campus-player" id="cQB"><span>🧑‍✈️</span>QUARTERBACK<br><small>Call a play / pass</small></button><button class="campus-player" id="cRB"><span>🏃‍♂️</span>RUNNING BACK<br><small>TAP TO RUN!</small></button></div><div>⬅️ YOUR END ZONE &nbsp;&nbsp;&nbsp; OPPONENT END ZONE ➡️</div></div><p><strong>'+msg+'</strong></p><div class="campus-controls"><button class="choice" id="cPass">🎯 QB: Short pass</button><button class="choice" id="cLong">🚀 QB: Deep pass</button><button class="choice" id="cKick">🦶 Field goal</button><button class="choice" id="cFull">⛶ Full screen</button></div><p>Team rating: '+(cd.team.power+cd.stars)+'/10 · Recruiting stars: '+cd.stars+'</p><button class="action" id="cQuit">Restart season</button>';
+ if(cd.finished)play.querySelectorAll('.campus-controls button,.campus-player').forEach(b=>b.disabled=true);
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn};
- bind('cRun',()=>campusPlay('run'));bind('cPass',()=>campusPlay('pass'));bind('cLong',()=>campusPlay('long'));bind('cKick',()=>campusPlay('kick'));bind('cQuit',startCampusDynasty);
+ bind('cQB',()=>{document.querySelector('#result').textContent='Quarterback: choose a pass or field goal below.';});
+ bind('cRB',()=>campusPlay('run'));
+ bind('cPass',()=>campusPlay('pass'));bind('cLong',()=>campusPlay('long'));bind('cKick',()=>campusPlay('kick'));
+ bind('cFull',()=>{const target=document.querySelector('.panel');if(!document.fullscreenElement){if(target.requestFullscreen)target.requestFullscreen().catch(()=>{});}else if(document.exitFullscreen){document.exitFullscreen();}});
+ bind('cQuit',startCampusDynasty);
  document.querySelector('#score').textContent='Season: '+cd.record[0]+'-'+cd.record[1];
  document.querySelector('#best').textContent='Recruit stars: '+cd.stars;
 }
