@@ -355,6 +355,13 @@ if(i===25){
  setTimeout(()=>{if(answered)return;document.querySelector('#alienSignal').textContent='👽';document.querySelector('#alienHint').textContent='Repeat the signal!';symbols.forEach((v,n)=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.5rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(n===secret[turn]){turn++;document.querySelector('#alienHint').textContent='Decoded '+turn+' / 3';if(turn===3)finish(true,'Signal decoded! The aliens say hello!')}else finish(false,'Wrong symbol! The signal was '+secret.map(x=>symbols[x]).join(' '))};play.append(b)})},850+3*750);return;
 }
 if(i===18){
+ let toppings=['🍄','🫑','🧀','🍍','🍅'],order=Array.from({length:5},()=>Math.floor(r()*5)),step=0,seconds=18,clock,streak=0;
+ play.innerHTML='<h3>🍕 PIZZA RUSH: CHEF CHALLENGE</h3><p>Build the 5-topping pizza in the secret order. Beat the clock for a chef bonus!</p><div class="big" id="pizzaBase">🍕</div><h3 id="pizzaHint">⏱️ 18 seconds · Topping 1 / 5</h3><div id="pizzaChoices" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>';
+ const area=document.querySelector('#pizzaChoices');
+ toppings.forEach((v,n)=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.6rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(n!==order[step]){clearInterval(clock);finish(false,'Oops! The secret recipe was '+order.map(x=>toppings[x]).join(' → '));return}step++;document.querySelector('#pizzaBase').textContent+=' '+v;if(step===5){clearInterval(clock);finish(true,'5-star pizza! You beat the kitchen clock!')}else document.querySelector('#pizzaHint').textContent='⏱️ '+seconds+' seconds · Topping '+(step+1)+' / 5'};area.append(b)});
+ clock=setInterval(()=>{if(answered){clearInterval(clock);return}seconds--;document.querySelector('#pizzaHint').textContent='⏱️ '+seconds+' seconds · Topping '+(step+1)+' / 5';if(seconds<=0){clearInterval(clock);finish(false,'Kitchen closed! You added '+step+' toppings.')}},1000);return;
+}
+if(i===18){
  let toppings=['🍄','🫑','🧀','🍍'],order=Array.from({length:3},()=>Math.floor(r()*4)),step=0;
  play.innerHTML='<h3>🍕 PIZZA STACK</h3><p>Build the pizza in the exact topping order!</p><div class="big" id="pizzaBase">🍕</div><h3 id="pizzaHint">First topping: '+toppings[order[0]]+'</h3>';
  toppings.forEach((v,n)=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.5rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(n!==order[step]){finish(false,'The recipe order was '+order.map(x=>toppings[x]).join(' → '));return}step++;document.querySelector('#pizzaBase').textContent+=' '+v;if(step===3){finish(true,'Chef level unlocked! Perfect pizza!')}else document.querySelector('#pizzaHint').textContent='Next topping: '+toppings[order[step]]};play.append(b)});return;
@@ -370,6 +377,14 @@ if(i===22){
  let shapes=['🔺','🟦','🟢','⭐','💎'],wins=0,rounds=0,target=shapes[Math.floor(r()*shapes.length)];
  play.innerHTML='<h3>🔄 SHAPE SHIFT</h3><p>Find the matching shape in 5 rounds!</p><div class="big" id="shapeTarget">'+target+'</div><h3 id="shapeRound">Round 1 / 5</h3><div id="shapeChoices"></div>';
  const next=()=>{target=shapes[Math.floor(r()*shapes.length)];document.querySelector('#shapeTarget').textContent=target;let opts=[target,...shapes.filter(x=>x!==target).sort(()=>r()-.5).slice(0,2)].sort(()=>r()-.5),area=document.querySelector('#shapeChoices');area.innerHTML='';opts.forEach(v=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.7rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(v===target)wins++;rounds++;if(rounds===5)finish(wins>=4,'You matched '+wins+' out of 5 shapes!');else{document.querySelector('#shapeRound').textContent='Round '+(rounds+1)+' / 5';next()}};area.append(b)})};next();return;
+}
+if(i===29){
+ let steps=0,seconds=14,boosts=2,clock;
+ play.innerHTML='<h3>🦖 DINO DASH: JUNGLE SPRINT</h3><p>Race through 5 checkpoints! Use 2 boosts to skip a tricky obstacle. Beat the 14-second timer!</p><div class="big" id="dinoScene">🦖💨</div><h3 id="dinoStep">Checkpoint 1 / 5 · ⏱️ 14</h3><p id="dinoBoost">⚡ Boosts: 2</p><div id="dinoLanes" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"></div><button class="action" id="dinoBoostBtn">⚡ USE BOOST</button>';
+ const next=()=>{if(answered)return;let safe=Math.floor(r()*3),area=document.querySelector('#dinoLanes');area.innerHTML='';['⬅️ LEFT','⬆️ CENTER','➡️ RIGHT'].forEach((v,n)=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>{if(answered)return;if(n!==safe){document.querySelector('#dinoScene').textContent='🦖💥';finish(false,'You hit an obstacle! The jungle got you.');return}advance()};area.append(b)})};
+ const advance=()=>{steps++;document.querySelector('#dinoScene').textContent='🦖💨';if(steps===5){clearInterval(clock);finish(true,'You blasted through the jungle and escaped!')}else{document.querySelector('#dinoStep').textContent='Checkpoint '+(steps+1)+' / 5 · ⏱️ '+seconds;next()}};
+ document.querySelector('#dinoBoostBtn').onclick=()=>{if(answered||boosts<=0)return;boosts--;document.querySelector('#dinoBoost').textContent='⚡ Boosts: '+boosts;advance();if(boosts===0)document.querySelector('#dinoBoostBtn').disabled=true};
+ next();clock=setInterval(()=>{if(answered){clearInterval(clock);return}seconds--;document.querySelector('#dinoStep').textContent='Checkpoint '+(steps+1)+' / 5 · ⏱️ '+seconds;if(seconds<=0){clearInterval(clock);finish(false,'The jungle race ended! You cleared '+steps+' checkpoints.')}},1000);return;
 }
 if(i===29){
  let steps=0,lanes=['🦖','🌵','🥚'];
