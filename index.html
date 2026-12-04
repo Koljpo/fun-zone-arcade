@@ -304,6 +304,25 @@ if(i===34){
  let arrows=['⬆️','⬇️','⬅️','➡️'],seq=Array.from({length:5},()=>rand(arrows)),step=0;play.innerHTML='<h3>🛝 SLIDE DASH</h3><p>Remember the arrow trail, then repeat it to reach the finish!</p><div class="big" id="slideShow">👀</div><h3 id="slideHint">Watch the trail…</h3>';
  let show=document.querySelector('#slideShow'),hint=document.querySelector('#slideHint');seq.forEach((v,n)=>setTimeout(()=>{if(!answered){show.textContent=v;hint.textContent='Arrow '+(n+1)+' of 5'}},650+n*550));setTimeout(()=>{if(answered)return;show.textContent='🏁 YOUR TURN';hint.textContent='Repeat the five arrows';arrows.forEach(v=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.6rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(v===seq[step]){step++;hint.textContent='Correct! '+step+' / 5';if(step===5)finish(true,'Perfect run! You reached the finish!')}else finish(false,'Wrong turn! Try again!')};play.append(b)})},650+5*550);return;
 }
+if(i===24){
+ let beats=Array.from({length:5},()=>rand(['🥁','⭐','🎵','💎'])),step=0;
+ play.innerHTML='<h3>🎵 RHYTHM RUSH</h3><p>Watch the beat pattern, then tap the symbols in the same order!</p><div class="big" id="beatShow">🎧</div><h3 id="beatHint">Listen with your eyes…</h3>';
+ let show=document.querySelector('#beatShow'),hint=document.querySelector('#beatHint');
+ beats.forEach((v,n)=>setTimeout(()=>{if(!answered){show.textContent=v;hint.textContent='Beat '+(n+1)+' of 5'}},550+n*520));
+ setTimeout(()=>{if(answered)return;show.textContent='YOUR TURN!';hint.textContent='Repeat the rhythm';['🥁','⭐','🎵','💎'].forEach(v=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.7rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(v===beats[step]){step++;hint.textContent='On beat! '+step+' / 5';if(step===5)finish(true,'Perfect rhythm! You nailed every beat!')}else finish(false,'The rhythm was '+beats.join(' ')+'.')};play.append(b)})},550+5*520);return;
+}
+if(i===25){
+ let symbols=['◆','◈','◇','◉','✦','✧'],code=Array.from({length:4},()=>rand(symbols)),opts=[...new Set([...code,rand(symbols),rand(symbols)])].sort(()=>r()-.5),found=0;
+ play.innerHTML='<h3>🛸 ALIEN DECODER</h3><p>Decode the alien message! Find each symbol from the signal in the correct order.</p><div class="big" id="alienSignal">'+code.join(' ')+'</div><h3 id="alienHint">Memorize the signal, then tap HIDE.</h3><button class="action" id="alienHide">👽 HIDE SIGNAL</button><div id="alienKeys"></div>';
+ document.querySelector('#alienHide').onclick=()=>{if(answered)return;document.querySelector('#alienSignal').textContent='❔ ❔ ❔ ❔';document.querySelector('#alienHint').textContent='Tap the symbols in order';let area=document.querySelector('#alienKeys');opts.forEach(v=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.7rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(v===code[found]){found++;document.querySelector('#alienHint').textContent='Decoded '+found+' / 4';if(found===4)finish(true,'Message decoded! Earth is safe!')}else finish(false,'Signal lost! Try another round.')};area.append(b)})};return;
+}
+if(i===35){
+ let palette=['🟥','🟦','🟩','🟨','🟪'],seq=Array.from({length:4},()=>Math.floor(r()*palette.length)),step=0;
+ play.innerHTML='<h3>🦄 UNICORN COLOR QUEST</h3><p>Memorize the magical color trail and repeat it!</p><div class="big" id="uniShow">🌈</div><h3 id="uniHint">Magic colors incoming…</h3>';
+ let show=document.querySelector('#uniShow'),hint=document.querySelector('#uniHint');
+ seq.forEach((v,n)=>setTimeout(()=>{if(!answered){show.textContent=palette[v];hint.textContent='Color '+(n+1)+' of 4'}},700+n*650));
+ setTimeout(()=>{if(answered)return;show.textContent='✨ YOUR TURN';hint.textContent='Repeat the color trail';palette.forEach((v,n)=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.7rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(n===seq[step]){step++;hint.textContent='Magic! '+step+' / 4';if(step===4)finish(true,'Unicorn magic mastered!')}else finish(false,'The color trail faded. Try again!')};play.append(b)})},700+4*650);return;
+}
 if(i===31){
  let colors=['🟣','🟢','🔵','🟡'],seq=Array.from({length:4},()=>Math.floor(r()*4)),step=0;
  play.innerHTML='<h3>🎨 COLOR CLASH</h3><p>Watch the color sequence, then repeat it in the same order!</p><div class="big" id="clashShow">👀</div><h3 id="clashHint">Memorize the colors…</h3>';
