@@ -87,7 +87,7 @@ const games=[
 ['🎯','Target Tap','Tap the target as quickly as you can.'],['🐍','Snake','Collect apples and avoid yourself.'],['🧠','Memory Match','Remember the symbols and match pairs.'],['⚡','Reaction Test','Wait for GO, then tap fast.'],['🏎️','Turbo Racer','Dodge traffic and go the distance.'],['🦘','Sky Jumper','Collect stars in the sky.'],['⚽','Penalty Shootout','Pick a corner and score goals.'],['🧱','Block Builder','Build a colorful block tower.'],
 ['🍬','Candy Catch','Catch the candy.'],['🐸','Frog Hop','Find the right lily pad.'],['🚀','Rocket Launch','Launch at the right moment.'],['🫧','Bubble Pop','Pop the glowing bubbles before time runs out.'],['🔤','Word Scramble','Unscramble the hidden word.'],['🎨','Color Craze','Pick the named color.'],['🎭','Emoji Dash','Remember the emoji and find it fast.'],['🐾','Animal Quiz','Answer the animal clue.'],['🧠','Pattern Pop','Repeat the pattern.'],['🎈','Balloon Burst','Find the right balloon.'],['🍕','Pizza Stack','Pick the right topping.'],['🧊','Ice Slide','Choose the correct direction.'],['🌟','Star Collector','Find the star.'],['🪙','Coin Flip','Guess heads or tails.'],['🧩','Shape Shift','Find the matching shape.'],['🌊','Deep Sea Dash','Navigate the underwater obstacle course.'],['🎵','Soundless Rhythm','Repeat the emoji rhythm.'],['🛸','Alien Decoder','Find the matching symbol.'],['🏀','Hoop Shot','Take your best shot.'],['🍉','Fruit Frenzy','Find the named fruit.'],['🧭','Compass Quest','Choose the right direction.'],['🦖','Dino Facts','Answer a dinosaur question.'],['🧤','Memory Gloves','Remember the matching pair.'],['🎨','Color Clash','Match the flashing color sequence.'],['🧪','Science Snap','Answer a science question.'],['🏴‍☠️','Treasure Hunt','Find the treasure chest.'],['🛝','Slide Dash','Type the word shown.'],['🦄','Unicorn Colors','Pick the matching color.'],['🔐','Code Cracker','Crack the secret code.'],['🏆','Final Boss Quiz','Beat the final challenge.']
 ];
-const root=document.querySelector('#games'),play=document.querySelector('#play');let current=-1,score=0,bests={};
+const root=document.querySelector('#games'),play=document.querySelector('#play');let current=-1,score=0,bests={},arcadeCoins=0,powerShieldUsed=false,doubleUsed=false,shieldActive=false,doubleNext=false,totalWins=0;
 games.forEach((g,i)=>{let b=document.createElement('button');b.className='card';b.innerHTML='<div class="emoji">'+g[0]+'</div><h3>'+g[1]+'</h3><p>'+g[2]+'</p>';b.onclick=()=>start(i);root.append(b)});
 let rb=document.createElement('a');rb.className='card';rb.href='https://poki.com/en/g/retro-bowl';rb.target='_blank';rb.rel='noopener noreferrer';rb.style.textDecoration='none';rb.innerHTML='<div class="emoji">🏈</div><h3>Retro Bowl</h3><p>Open the official browser game on Poki.</p>';root.append(rb);
 let rbc=document.createElement('a');rbc.className='card';rbc.href='https://poki.com/en/g/retro-bowl-college';rbc.target='_blank';rbc.rel='noopener noreferrer';rbc.style.textDecoration='none';rbc.innerHTML='<div class="emoji">🏈🎓</div><h3>Retro Bowl College</h3><p>Build a college football team and play on Poki.</p>';root.append(rbc);
@@ -194,14 +194,16 @@ function campusNextDrive(msg){
 }
 
 let challengeRound=1,lives=3,streak=0,answered=false;
-function challengeStatus(){return '<div class="challenge-status"><span>ROUND '+challengeRound+'/5</span><span>'+('❤️'.repeat(lives))+('🖤'.repeat(3-lives))+'</span><span>🔥 STREAK '+streak+'</span></div><div class="challenge-track"><i style="width:'+((challengeRound-1)/5*100)+'%"></i></div>'}
+function challengeStatus(){return '<div class="challenge-status"><span>ROUND '+challengeRound+'/5</span><span>'+('❤️'.repeat(lives))+('🖤'.repeat(3-lives))+'</span><span>🔥 STREAK '+streak+'</span><span>🪙 '+arcadeCoins+'</span></div><div class="challenge-track"><i style="width:'+((challengeRound-1)/5*100)+'%"></i></div>'}
 function finish(ok,msg){
  if(answered)return;answered=true;
- if(ok){score+=10+streak*2;streak++;bests[current]=Math.max(bests[current]||0,score)}
- else{lives= Math.max(0,lives-1);streak=0}
+ let gained=0;
+ if(ok){gained=(10+streak*2)*(doubleNext?2:1);score+=gained;arcadeCoins+=15;totalWins++;streak++;doubleNext=false;bests[current]=Math.max(bests[current]||0,score)}
+ else if(shieldActive){shieldActive=false;msg='🛡️ SHIELD SAVED YOUR LIFE! '+msg}
+ else{lives=Math.max(0,lives-1);streak=0}
  document.querySelector('#score').textContent='Score: '+score;
  document.querySelector('#best').textContent='Best: '+(bests[current]||0);
- document.querySelector('#result').textContent=(ok?'✅ Nice! +'+(10+(streak-1)*2)+' points. ':'💥 Not quite. ')+msg;
+ document.querySelector('#result').textContent=(ok?'✅ Nice! +'+gained+' points · +15 🪙 coins. ':'💥 Not quite. ')+msg+(streak>=3?' 🔥 '+streak+' WIN STREAK!':'');
  play.querySelectorAll('button,input').forEach(b=>b.disabled=true);
  const finished=lives<=0||challengeRound>=5;
  const action=document.createElement('button');action.className='action';
@@ -210,8 +212,8 @@ function finish(ok,msg){
  play.append(action);
 }
 function buttons(arr,right){arr.forEach(v=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>finish(v===right,'Answer: '+right);play.append(b)})}
-function start(i){current=i;score=0;challengeRound=1;lives=3;streak=0;answered=false;document.querySelectorAll('.card').forEach((b,n)=>b.classList.toggle('active',n===i));document.querySelector('#title').textContent=games[i][0]+' '+games[i][1]+' · ARCADE CHALLENGE';document.querySelector('#score').textContent='Score: 0';document.querySelector('#best').textContent='Best: '+(bests[i]||0);document.querySelector('#result').textContent='You have 3 lives. Clear 5 rounds to win!';play.innerHTML='<p>'+games[i][2]+'</p><p>⚡ 5 rounds · ❤️ 3 lives · 🔥 Build your streak!</p><button class="action" id="go">START CHALLENGE</button>';document.querySelector('#go').onclick=()=>round(i)}
-function round(i){answered=false;play.innerHTML=challengeStatus();let r=Math.random,rand=a=>a[Math.floor(r()*a.length)],num=()=>Math.floor(r()*20)+1;
+function start(i){current=i;score=0;challengeRound=1;lives=3;streak=0;answered=false;powerShieldUsed=false;doubleUsed=false;shieldActive=false;doubleNext=false;document.querySelectorAll('.card').forEach((b,n)=>b.classList.toggle('active',n===i));document.querySelector('#title').textContent=games[i][0]+' '+games[i][1]+' · ARCADE CHALLENGE';document.querySelector('#score').textContent='Score: 0';document.querySelector('#best').textContent='Best: '+(bests[i]||0);document.querySelector('#result').textContent='You have 3 lives. Clear 5 rounds to win!';play.innerHTML='<p>'+games[i][2]+'</p><p>⚡ 5 rounds · ❤️ 3 lives · 🔥 Build your streak!</p><p>🪙 Arcade coins: '+arcadeCoins+' · Earn 15 coins for every win!</p><button class="action" id="go">START CHALLENGE</button>';document.querySelector('#go').onclick=()=>round(i)}
+function round(i){answered=false;play.innerHTML=challengeStatus();let r=Math.random,rand=a=>a[Math.floor(r()*a.length)],num=()=>Math.floor(r()*20)+1;setTimeout(()=>{if(answered||!play.isConnected)return;let bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px auto';if(!powerShieldUsed){let b=document.createElement('button');b.className='choice';b.textContent='🛡️ SAVE A LIFE';b.onclick=()=>{if(answered||powerShieldUsed)return;powerShieldUsed=true;shieldActive=true;b.disabled=true;b.textContent='🛡️ SHIELD READY';};bar.append(b)}if(!doubleUsed){let b=document.createElement('button');b.className='choice';b.textContent='✨ DOUBLE POINTS';b.onclick=()=>{if(answered||doubleUsed)return;doubleUsed=true;doubleNext=true;b.disabled=true;b.textContent='✨ DOUBLE POINTS ARMED';};bar.append(b)}if(bar.children.length)play.append(bar)},80);
 if(i===16){
  let sequence=Array.from({length:4},()=>Math.floor(r()*4)),step=0,colors=['🔴','🔵','🟢','🟡'];
  play.innerHTML='<h3>🧠 PATTERN POP</h3><p>Watch the pattern, then repeat it in the right order!</p><div class="big" id="patternShow">Get ready…</div><h3 id="patternStep">Watch carefully!</h3>';
