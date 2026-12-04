@@ -276,6 +276,29 @@ if(i===18){
  play.innerHTML='<h3>🍕 PIZZA STACK</h3><p>Build the pizza in the exact topping order!</p><div class="big" id="pizzaBase">🍕</div><h3 id="pizzaHint">First topping: '+toppings[order[0]]+'</h3>';
  toppings.forEach((v,n)=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.5rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(n!==order[step]){finish(false,'The recipe order was '+order.map(x=>toppings[x]).join(' → '));return}step++;document.querySelector('#pizzaBase').textContent+=' '+v;if(step===3){finish(true,'Chef level unlocked! Perfect pizza!')}else document.querySelector('#pizzaHint').textContent='Next topping: '+toppings[order[step]]};play.append(b)});return;
 }
+if(i===20){
+ let hits=0,miss=0;
+ play.innerHTML='<h3>⭐ STAR COLLECTOR</h3><p>Tap 5 stars before the timer runs out. Avoid the meteors!</p><div class="big" id="starCount">⭐ 0 / 5</div><h3 id="starTimer">8 seconds</h3><div id="starBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>';
+ const board=document.querySelector('#starBoard');
+ const paint=()=>{board.innerHTML='';let target=Math.floor(r()*9);for(let n=0;n<9;n++){let b=document.createElement('button');b.className='choice';b.style.fontSize='1.6rem';b.textContent=n===target?'⭐':'☄️';b.onclick=()=>{if(answered)return;if(n===target){hits++;document.querySelector('#starCount').textContent='⭐ '+hits+' / 5';if(hits===5){clearInterval(clock);finish(true,'You collected the whole star set!')}else paint()}else{miss++;b.textContent='💥';b.disabled=true;if(miss>=3){clearInterval(clock);finish(false,'Too many meteors! You collected '+hits+' stars.')}}};board.append(b)}};
+ paint();let secs=8;const clock=setInterval(()=>{if(answered){clearInterval(clock);return}secs--;document.querySelector('#starTimer').textContent=secs+' seconds';if(secs<=0){clearInterval(clock);finish(false,'Time is up! You collected '+hits+' stars.')}},1000);return;
+}
+if(i===22){
+ let shapes=['🔺','🟦','🟢','⭐','💎'],wins=0,rounds=0,target=shapes[Math.floor(r()*shapes.length)];
+ play.innerHTML='<h3>🔄 SHAPE SHIFT</h3><p>Find the matching shape in 5 rounds!</p><div class="big" id="shapeTarget">'+target+'</div><h3 id="shapeRound">Round 1 / 5</h3><div id="shapeChoices"></div>';
+ const next=()=>{target=shapes[Math.floor(r()*shapes.length)];document.querySelector('#shapeTarget').textContent=target;let opts=[target,...shapes.filter(x=>x!==target).sort(()=>r()-.5).slice(0,2)].sort(()=>r()-.5),area=document.querySelector('#shapeChoices');area.innerHTML='';opts.forEach(v=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.7rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(v===target)wins++;rounds++;if(rounds===5)finish(wins>=4,'You matched '+wins+' out of 5 shapes!');else{document.querySelector('#shapeRound').textContent='Round '+(rounds+1)+' / 5';next()}};area.append(b)})};next();return;
+}
+if(i===29){
+ let steps=0,lanes=['🦖','🌵','🥚'];
+ play.innerHTML='<h3>🦕 DINO DASH</h3><p>Run through 5 jungle checkpoints. Pick the safe path!</p><div class="big" id="dinoScene">🦖</div><h3 id="dinoStep">Checkpoint 1 / 5</h3><div id="dinoLanes"></div>';
+ const next=()=>{let safe=Math.floor(r()*3),area=document.querySelector('#dinoLanes');area.innerHTML='';['⬅️ LEFT','⬆️ CENTER','➡️ RIGHT'].forEach((v,n)=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>{if(answered)return;if(n!==safe){finish(false,'The safe path was '+['LEFT','CENTER','RIGHT'][safe]+'. Try again!');return}steps++;document.querySelector('#dinoScene').textContent='🦖💨';if(steps===5)finish(true,'You escaped the dinosaur jungle!');else{document.querySelector('#dinoStep').textContent='Checkpoint '+(steps+1)+' / 5';next()}};area.append(b)})};next();return;
+}
+if(i===37){
+ let hp=3,rounds=0;
+ const quiz=[{q:'Which animal is the biggest?',a:['Blue whale','Elephant','Giraffe'],c:0},{q:'What do bees make?',a:['Milk','Honey','Bread'],c:1},{q:'Which planet has rings?',a:['Mars','Saturn','Mercury'],c:1}];
+ play.innerHTML='<h3>👾 FINAL BOSS BATTLE</h3><p>Answer 3 questions to defeat the boss!</p><div class="big" id="bossHp">👾 ❤️❤️❤️</div><h3 id="bossQuestion"></h3><div id="bossAnswers"></div>';
+ const ask=()=>{let q=quiz[rounds];document.querySelector('#bossQuestion').textContent=q.q;let area=document.querySelector('#bossAnswers');area.innerHTML='';q.a.forEach((v,n)=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>{if(answered)return;if(n===q.c){hp--;document.querySelector('#bossHp').textContent='👾 '+'❤️'.repeat(hp)+'🖤'.repeat(3-hp);rounds++;if(hp===0)finish(true,'Boss defeated! Arcade champion!');else ask()}else{finish(false,'The boss escaped! Correct answer: '+q.a[q.c])}};area.append(b)})};ask();return;
+}
 if(i===1){
  let snake=[{x:2,y:2}],dir={x:1,y:0},food={x:4,y:2},eaten=0,ended=false;
  const draw=()=>{let cells='';for(let y=0;y<6;y++)for(let x=0;x<6;x++){let s=snake.some(p=>p.x===x&&p.y===y);cells+='<span style="display:grid;place-items:center;background:'+(s?'#c9ff62':food.x===x&&food.y===y?'#ff78c8':'#20294c')+';border-radius:7px;font-size:1.3rem">'+(s?'🟩':food.x===x&&food.y===y?'🍎':'')+'</span>'}play.innerHTML='<h3>🐍 SNAKE: collect 5 apples!</h3><p>Use the arrows or WASD. Don’t hit the walls or yourself.</p><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:330px;margin:14px auto;aspect-ratio:1">'+cells+'</div><h3>🍎 '+eaten+' / 5</h3><div style="display:grid;grid-template-columns:repeat(3,58px);justify-content:center;gap:5px"><span></span><button class="choice" data-dir="up">⬆️</button><span></span><button class="choice" data-dir="left">⬅️</button><button class="choice" data-dir="down">⬇️</button><button class="choice" data-dir="right">➡️</button></div>';
