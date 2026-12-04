@@ -459,7 +459,7 @@ if(i===10){
  document.querySelector('#launchNow').onclick=()=>{if(done||answered)return;launches++;if(position>=40&&position<=60)good++;document.querySelector('#launchScore').textContent='Launches: '+launches+' / 3 · Perfect: '+good;if(launches===3){done=true;clearInterval(timer);finish(good>=2,'You nailed '+good+' perfect launches!')}};return;
 }
 if(i===38){
- let distance=0,stars=0,jump=0,obstacles=[],tick=0,ended=false,clock=null,spawn=0;
+ let distance=0,stars=0,jump=0,obstacles=[],tick=0,ended=false,clock=null,speed=7.5,spawnEvery=5;
  const dinoSVG='<svg viewBox="0 0 16 16" shape-rendering="crispEdges" style="width:64px;height:64px;image-rendering:pixelated;transform:scaleX(-1)" aria-label="pixel dinosaur"><rect x="8" y="1" width="5" height="2" fill="#276b3b"/><rect x="6" y="3" width="8" height="2" fill="#276b3b"/><rect x="5" y="5" width="9" height="3" fill="#276b3b"/><rect x="2" y="6" width="5" height="3" fill="#276b3b"/><rect x="4" y="8" width="10" height="3" fill="#276b3b"/><rect x="6" y="11" width="3" height="3" fill="#276b3b"/><rect x="11" y="11" width="3" height="3" fill="#276b3b"/><rect x="12" y="3" width="1" height="1" fill="#fff"/><rect x="13" y="3" width="1" height="1" fill="#101229"/></svg>';
  const cactusSVG='<svg viewBox="0 0 12 16" shape-rendering="crispEdges" style="width:30px;height:42px;image-rendering:pixelated"><rect x="4" y="2" width="4" height="14" fill="#187a43"/><rect x="1" y="6" width="3" height="3" fill="#187a43"/><rect x="1" y="4" width="2" height="4" fill="#187a43"/><rect x="8" y="8" width="3" height="3" fill="#187a43"/><rect x="9" y="6" width="2" height="4" fill="#187a43"/></svg>';
  play.innerHTML='<h3>🦖 DINO RUN: PIXEL DESERT</h3><p>Jump over the cactus rush! SPACE, ↑, or tap JUMP.</p><div style="height:190px;position:relative;overflow:hidden;border:4px solid #263c34;border-radius:5px;background:repeating-linear-gradient(0deg,#9bdcf0 0 12px,#8ed2e8 12px 24px);margin:14px auto;box-shadow:inset 0 -55px #d9b66b;image-rendering:pixelated"><div style="position:absolute;left:0;right:0;bottom:38px;height:5px;background:repeating-linear-gradient(90deg,#75502e 0 12px,#9a6b39 12px 24px)"></div><div id="dinoRunner" style="position:absolute;left:10%;bottom:40px;width:64px;height:64px;display:grid;place-items:center;image-rendering:pixelated">'+dinoSVG+'</div><div id="dinoObjects"></div><div style="position:absolute;right:9px;top:8px;background:#17251fe8;color:#fff;padding:7px 10px;border:2px solid #fff;font:900 16px monospace;letter-spacing:1px" id="dinoDistance">SCORE 00000</div></div><h3 id="dinoStats">⭐ 0 stars · SPEED: FAST</h3><button class="action" id="dinoJump">⬆️ JUMP!</button><p class="muted">The run ends the instant you hit a cactus. How high can you score?</p>';
@@ -471,17 +471,17 @@ if(i===38){
  const draw=()=>{objects.innerHTML=obstacles.map(o=>'<span style="position:absolute;left:'+o.x+'%;bottom:38px;display:block;width:34px;height:46px;image-rendering:pixelated">'+(o.type==='cactus'?cactusSVG:'<span style="font-size:25px">⭐</span>')+'</span>').join('')};
  clock=setInterval(()=>{
   if(answered||ended){stop();return}
-  tick++;distance+=1;
+  tick++;distance+=1;if(distance>=1000&&speed===7.5){speed=11;spawnEvery=3;document.querySelector('#dinoStats').textContent='🚀 SCORE 1000! TURBO SPEED!';}
   if(jump>0){jump--;if(jump===0)runner.style.bottom='40px'}
-  if(tick%5===1)obstacles.push({x:105,type:'cactus'});
+  if(tick%spawnEvery===1)obstacles.push({x:105,type:'cactus'});
   if(tick%23===0)obstacles.push({x:105,type:'star'});
-  obstacles.forEach(o=>o.x-=7.5);
+  obstacles.forEach(o=>o.x-=speed);
   const collision=obstacles.find(o=>o.type==='cactus'&&o.x<=17&&o.x>=7);
   if(collision&&jump===0){scoreBox.textContent='SCORE '+String(distance).padStart(5,'0');draw();stop();finish(false,'💥 CRASH! You hit a cactus. Final Dino Run score: '+distance+'. Your score has stopped!');return}
   obstacles.forEach(o=>{if(o.type==='star'&&o.x<=17&&o.x>=7){o.type='collected';stars++;}});
   obstacles=obstacles.filter(o=>o.x>-8&&o.type!=='collected');
   scoreBox.textContent='SCORE '+String(distance).padStart(5,'0');draw();
-  document.querySelector('#dinoStats').textContent='⭐ '+stars+' stars · SPEED: '+(tick>40?'TURBO':'FAST');
+  document.querySelector('#dinoStats').textContent='⭐ '+stars+' stars · '+(speed>7.5?'🚀 TURBO SPEED!':'SPEED: FAST');
  },75);
  return;
 }
