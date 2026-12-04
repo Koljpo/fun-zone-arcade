@@ -286,6 +286,24 @@ if(i===17||i===27){
  const paint=()=>{let area=document.querySelector('#fastBoard');area.innerHTML='';let target=Math.floor(r()*9);for(let n=0;n<9;n++){let b=document.createElement('button');b.className='choice';b.style.cssText='font-size:1.8rem;min-height:68px';b.textContent=n===target?(fruit?rand(['🍉','🍓','🍍','🍇']):'🎈'):(fruit?rand(['🥦','🥕','🌽']):'☁️');b.onclick=()=>{if(!active||answered)return;if(n===target){scoreNow++;document.querySelector('#fastScore').textContent=(fruit?'🍉':'🎈')+' '+scoreNow+' / '+goal;if(scoreNow===goal){active=false;clearInterval(clock);finish(true,fruit?'Fruit frenzy champion!':'POP-tastic!')}else paint()}else{miss++;b.disabled=true;b.textContent='💨';if(miss>=3){active=false;clearInterval(clock);finish(false,'Too many mix-ups!')}}};area.append(b)}};
  paint();let clock=setInterval(()=>{seconds--;let el=document.querySelector('#fastClock');if(el)el.textContent='⏱️ '+seconds+' seconds';if(seconds<=0){active=false;clearInterval(clock);finish(false,'Time is up! You scored '+scoreNow+'.')}},1000);return;
 }
+if(i===3){
+ let ready=false,timer;play.innerHTML='<h3>⚡ REACTION RUSH</h3><p>Wait for green, then tap fast. Don’t tap early!</p><button id="reactPad" class="choice" style="width:100%;min-height:150px;font-size:1.5rem;background:#9a5b16">WAIT FOR GREEN…</button><h3 id="reactInfo">Get ready!</h3>';
+ let pad=document.querySelector('#reactPad'),info=document.querySelector('#reactInfo');timer=setTimeout(()=>{if(answered)return;ready=true;pad.textContent='🟢 TAP NOW!';pad.style.background='#15803d';info.textContent='GO!';},1400+Math.random()*2300);
+ pad.onclick=()=>{if(answered)return;if(!ready){clearTimeout(timer);finish(false,'Too early! Wait for the green signal.')}else finish(true,'Lightning-fast reaction!')};return;
+}
+if(i===12){
+ let word=rand(['PLANET','ROCKET','TURTLE','COOKIE','JUNGLE','PIRATE','CASTLE','GALAXY']),letters=word.split('').sort(()=>r()-.5),picked='';
+ play.innerHTML='<h3>🔤 WORD SCRAMBLE</h3><p>Tap the letters in the right order to reveal the secret word.</p><div class="big" id="scrambleAnswer">'+('_ '.repeat(word.length))+'</div><div id="scrambleLetters" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div><button id="scrambleReset" class="choice">↩️ Clear answer</button>';
+ let area=document.querySelector('#scrambleLetters'),answer=document.querySelector('#scrambleAnswer');letters.forEach(ch=>{let b=document.createElement('button');b.className='choice';b.textContent=ch;b.onclick=()=>{if(answered||b.disabled)return;b.disabled=true;picked+=ch;answer.textContent=picked.split('').join(' ');if(picked.length===word.length)finish(picked===word,picked===word?'You unscrambled '+word+'!':'The word was '+word+'.')};area.append(b)});document.querySelector('#scrambleReset').onclick=()=>{if(answered)return;picked='';answer.textContent='_ '.repeat(word.length);[...area.children].forEach(b=>b.disabled=false)};return;
+}
+if(i===13){
+ let colors=[['🔴','RED'],['🔵','BLUE'],['🟢','GREEN'],['🟡','YELLOW'],['🟣','PURPLE']],target=rand(colors);play.innerHTML='<h3>🎨 COLOR CRAZE</h3><p>Match the color name, not the emoji!</p><div class="big" style="font-weight:900">'+target[1]+'</div><p>Tap the matching color:</p><div id="colorChoices"></div>';
+ let area=document.querySelector('#colorChoices');colors.forEach(v=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.8rem';b.textContent=v[0];b.onclick=()=>finish(v[1]===target[1],'The answer was '+target[1]+'!');area.append(b)});return;
+}
+if(i===34){
+ let arrows=['⬆️','⬇️','⬅️','➡️'],seq=Array.from({length:5},()=>rand(arrows)),step=0;play.innerHTML='<h3>🛝 SLIDE DASH</h3><p>Remember the arrow trail, then repeat it to reach the finish!</p><div class="big" id="slideShow">👀</div><h3 id="slideHint">Watch the trail…</h3>';
+ let show=document.querySelector('#slideShow'),hint=document.querySelector('#slideHint');seq.forEach((v,n)=>setTimeout(()=>{if(!answered){show.textContent=v;hint.textContent='Arrow '+(n+1)+' of 5'}},650+n*550));setTimeout(()=>{if(answered)return;show.textContent='🏁 YOUR TURN';hint.textContent='Repeat the five arrows';arrows.forEach(v=>{let b=document.createElement('button');b.className='choice';b.style.fontSize='1.6rem';b.textContent=v;b.onclick=()=>{if(answered)return;if(v===seq[step]){step++;hint.textContent='Correct! '+step+' / 5';if(step===5)finish(true,'Perfect run! You reached the finish!')}else finish(false,'Wrong turn! Try again!')};play.append(b)})},650+5*550);return;
+}
 if(i===31){
  let colors=['🟣','🟢','🔵','🟡'],seq=Array.from({length:4},()=>Math.floor(r()*4)),step=0;
  play.innerHTML='<h3>🎨 COLOR CLASH</h3><p>Watch the color sequence, then repeat it in the same order!</p><div class="big" id="clashShow">👀</div><h3 id="clashHint">Memorize the colors…</h3>';
