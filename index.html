@@ -105,6 +105,24 @@ const campusCard=document.createElement('button');campusCard.type='button';campu
 
 const gridironGameCard=document.createElement('button');gridironGameCard.type='button';gridironGameCard.className='card';gridironGameCard.innerHTML='<div class="emoji">🏈🕹️</div><h3>Gridiron Drive</h3><p>Play your own retro-style football game right here!</p>';gridironGameCard.onclick=startGridiron;root.append(gridironGameCard);
 
+const chaosCard=document.createElement('button');chaosCard.type='button';chaosCard.className='card';chaosCard.innerHTML='<div class="emoji">🌪️</div><h3>Chaos Arena</h3><p>Survive 10 wild levels, chase combos, and beat the final boss!</p>';chaosCard.onclick=startChaosArena;root.append(chaosCard);
+
+function startChaosArena(){
+ current=-3;let level=0,misses=0,combo=0,points=0,time=30,clock=null,locked=false,best=Number(localStorage.getItem('chaosArenaBest')||0);
+ document.querySelectorAll('.card').forEach(b=>b.classList.remove('active'));chaosCard.classList.add('active');
+ document.querySelector('#title').textContent='🌪️ CHAOS ARENA · SURVIVAL MODE';
+ document.querySelector('#score').textContent='Chaos score: 0';document.querySelector('#best').textContent='Best: '+best;
+ document.querySelector('#result').textContent='Find the target before time runs out. Three misses and the run ends!';
+ play.innerHTML='<p>⚡ 10 levels · ❤️ 3 misses allowed · 🔥 Build a combo for bonus points!</p><div class="challenge-status" id="chaosStatus">LEVEL 1 / 10 · ❤️❤️❤️ · 🔥 COMBO 0</div><div class="big" id="chaosTarget">🎯</div><h3 id="chaosPrompt">Find this symbol!</h3><div id="chaosBoard" style="display:grid;grid-template-columns:repeat(3,minmax(65px,1fr));gap:10px;max-width:390px;margin:16px auto"></div><p id="chaosFeedback">Ready? Go!</p><button class="action" id="chaosRestart">RESTART RUN</button>';
+ const symbols=['🚀','🍉','🐸','⭐','🎈','🦄','🍕','🐙','💎','🛸','🦖','🏀'];
+ const status=()=>{document.querySelector('#chaosStatus').textContent='LEVEL '+Math.min(10,level+1)+' / 10 · '+'❤️'.repeat(3-misses)+'🖤'.repeat(misses)+' · 🔥 COMBO '+combo};
+ const end=(won)=>{if(clock)clearInterval(clock);locked=true;document.querySelector('#chaosBoard').innerHTML='';document.querySelector('#chaosPrompt').textContent=won?'🏆 ARENA CHAMPION!':'💥 RUN OVER';document.querySelector('#chaosTarget').textContent=won?'👑':'🌪️';document.querySelector('#chaosFeedback').textContent=won?'You cleared all 10 levels!':'You reached level '+(level+1)+'. Score: '+points;document.querySelector('#result').textContent=(won?'🏆 Chaos Arena conquered! ':'Chaos run finished. ')+points+' points!';if(points>best){best=points;try{localStorage.setItem('chaosArenaBest',String(best))}catch(e){}document.querySelector('#best').textContent='Best: '+best+' · NEW RECORD!'}document.querySelector('#score').textContent='Chaos score: '+points};
+ const next=()=>{if(locked)return;if(level>=10){end(true);return}let target=symbols[Math.floor(Math.random()*symbols.length)],opts=[target];while(opts.length<9){let v=symbols[Math.floor(Math.random()*symbols.length)];if(!opts.includes(v))opts.push(v)}opts.sort(()=>Math.random()-.5);document.querySelector('#chaosTarget').textContent=target;document.querySelector('#chaosPrompt').textContent='LEVEL '+(level+1)+' — TAP THE MATCH!';let board=document.querySelector('#chaosBoard');board.innerHTML='';locked=false;opts.forEach(v=>{let b=document.createElement('button');b.className='choice';b.style.cssText='font-size:2rem;min-height:76px;margin:0';b.textContent=v;b.onclick=()=>{if(locked)return;locked=true;if(v===target){level++;combo++;points+=10+combo*3;document.querySelector('#chaosFeedback').textContent=['NICE! ⚡','COMBO! 🔥','PERFECT HIT! 💥'][Math.floor(Math.random()*3)];document.querySelector('#score').textContent='Chaos score: '+points;status();if(level===10){end(true)}else setTimeout(next,320)}else{misses++;combo=0;document.querySelector('#chaosFeedback').textContent='Wrong symbol! Find the target!';status();if(misses>=3)end(false);else{locked=false;b.disabled=true;b.style.opacity='.35'}}};board.append(b)});status()};
+ document.querySelector('#chaosRestart').onclick=startChaosArena;
+ next();clock=setInterval(()=>{time--;if(time<=0)end(false)},1000);
+}
+
+
 
 let gd={yard:20,down:1,need:10,points:0,plays:0,ended:false};
 function startGridiron(){
