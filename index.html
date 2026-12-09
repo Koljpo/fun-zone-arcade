@@ -109,34 +109,106 @@ const gridironGameCard=document.createElement('button');gridironGameCard.type='b
 const dominicCard=document.createElement('button');dominicCard.type='button';dominicCard.className='card';dominicCard.innerHTML='<div class="emoji">🧢</div><h3>Dominic: Dream Quest</h3><p>An 8-bit platform adventure with story missions, secrets, and levels!</p>';dominicCard.onclick=startDominicStory;root.append(dominicCard);
 
 function startDominicStory(){
- current=-4;let level=0,x=1,y=4,stars=0,lives=3,won=false,carStep=0;
- const maps=[
- {name:'DREAM KINGDOM',story:'Dominic is SUPER POWERED! Collect the dream stars, smash the silly monsters, and reach the castle. This is the ultimate dream adventure!',goal:5,kind:'⭐'},
- {name:'WAIT... THAT WAS A DREAM?',story:'BOING! Dominic wakes up in class. The whole kingdom was a dream! Find your backpack and get outside before the bus leaves.',goal:3,kind:'🎒'},
- {name:'THE HALLWAY RUN',story:'The school hallway is now a platform course. Collect hall passes, jump over rolling carts, and find the exit!',goal:4,kind:'🎟️'},
- {name:'THE LOST LUNCH',story:'A speedy delivery car dropped lunch tokens all over town. Grab them and get the lunchbox back!',goal:5,kind:'🍎'},
- {name:'THE FINAL BELL',story:'Final level! Race through town, collect golden stars, dodge cars, and reach the finish gate!',goal:6,kind:'🌟'}];
- let items=[],cars=[];
- document.querySelectorAll('.card').forEach(b=>b.classList.remove('active'));dominicCard.classList.add('active');
- document.querySelector('#title').textContent='🧢 DOMINIC: DREAM QUEST · 8-BIT STORY MODE';
- document.querySelector('#score').textContent='⭐ Stars: 0';document.querySelector('#best').textContent='WORLD 1 / 5';document.querySelector('#result').textContent='Run, jump, collect stars, and explore!';
- play.innerHTML='<style>#domStory{max-width:940px;margin:12px auto;padding:14px;background:linear-gradient(145deg,#111a3d,#293c70);border:4px solid #b4c8ff;border-radius:16px;font-family:monospace;box-shadow:0 12px 30px #0008}#domScene{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,clamp(34px,6vw,58px));gap:2px;padding:7px;background:linear-gradient(#62c9f3 0%,#b9ecff 67%,#72c64b 68%,#3b9c3f 100%);border:4px solid #fff;border-radius:8px;overflow:hidden;box-shadow:inset 0 -18px #82532f}.domTile{display:grid;place-items:center;position:relative;font-size:clamp(18px,3vw,30px);min-width:0}.domGround{background:linear-gradient(#62c63f 0 18%,#9b6335 18% 100%);border-top:4px solid #348c34}.domBlock{background:linear-gradient(135deg,#f8bd4e,#d87928);border:3px solid #8b421e;box-shadow:inset 3px 3px #ffe18a}.domHud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#fff;font-weight:bold;padding:8px;text-shadow:1px 2px #111}.domStoryText{background:#18244c;padding:12px;border:2px solid #91a7f0;color:#fff;line-height:1.5;border-radius:8px}.domControls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}.domControls button{min-width:66px;min-height:48px;font-size:17px;touch-action:manipulation}.domAvatar{position:relative;width:clamp(25px,3vw,36px);height:clamp(32px,4vw,44px);background:#f0c18e;border:2px solid #593d2b;border-radius:5px;z-index:4;box-shadow:inset -4px 0 #d89d70}.domCap{position:absolute;left:-4px;top:-6px;width:calc(100% + 8px);height:9px;background:#b8874d;border:2px solid #674629;border-radius:7px 7px 2px 2px}.domHair{position:absolute;left:2px;top:3px;width:calc(100% - 4px);height:8px;background:#68432c}.domGlasses{position:absolute;left:3px;top:13px;width:calc(100% - 6px);height:8px;border:2px solid #252c39;border-radius:3px;background:#c9efff99}.domShirt{position:absolute;left:-4px;bottom:-5px;width:calc(100% + 8px);height:17px;background:#f4d42d;border:2px solid #a78a17;border-radius:3px;z-index:-1}#domToast{min-height:24px;color:#e7ff86;font-weight:bold;text-align:center}@media(max-width:520px){#domScene{grid-template-rows:repeat(7,36px);gap:1px;padding:3px}.domControls button{min-width:58px;padding:8px 5px}}</style><div id="domStory"><h3>🕹️ DOMINIC: DREAM QUEST</h3><div class="domHud"><span id="domLevel">WORLD 1 / 5</span><span id="domCollect">⭐ 0 / 5</span><span id="domPower">⚡ SUPER DOMINIC</span><span id="domLives">❤️❤️❤️</span></div><div class="domStoryText" id="domStoryText"></div><div id="domScene"></div><div class="domHud"><span id="domMission">MISSION: Collect every star!</span><span>🚗 Dodge the cars!</span></div><div class="domControls"><button class="choice" id="domLeft">⬅️ LEFT</button><button class="choice" id="domJump">⬆️ JUMP</button><button class="choice" id="domRight">RIGHT ➡️</button><button class="choice" id="domPowerBtn">⚡ POWER</button></div><p id="domToast">Use arrow keys or buttons. Collect every star and reach the flag!</p><div class="domControls"><button class="action" id="domFullscreen">⛶ FULLSCREEN</button><button class="action" id="domRestart">↻ RESTART STORY</button></div></div>';
+ current=-4;
+ let level=0,stars=0,lives=3,won=false,frame=0,camera=0,player={x:70,y:300,vx:0,vy:0,w:38,h:62,onGround:false},held={},raf=0,last=0;
+ const worlds=[
+  {name:'DREAM KINGDOM',story:'Dominic is SUPER POWERED! Run through the dream kingdom, collect every glowing star, and reach the castle.',goal:5,sky:['#67c8f4','#d7f3ff'],ground:'#4e9b42',kind:'⭐'},
+  {name:'THE CLASSROOM',story:'BOING! It was all a dream. Dominic wakes up in class. Collect the stars and get out before the bell!',goal:5,sky:['#9ac7e8','#edf5ff'],ground:'#9b805f',kind:'🎒'},
+  {name:'THE HALLWAY RUN',story:'The school hallway is a platform adventure. Leap over carts and collect every star!',goal:6,sky:['#a8c8e8','#f1f4f8'],ground:'#7d8796',kind:'🎟️'},
+  {name:'THE LOST LUNCH',story:'A delivery car dropped lunch tokens all over town. Collect the stars and find the lunchbox!',goal:6,sky:['#80c8ef','#f2e4c9'],ground:'#568d52',kind:'🍎'},
+  {name:'THE FINAL BELL',story:'The final race! Collect all the golden stars, avoid traffic, and reach the finish gate!',goal:8,sky:['#f3a96f','#ffe6b0'],ground:'#527c4a',kind:'🌟'}
+ ];
+ let items=[],cars=[],platforms=[];
+ document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));dominicCard.classList.add('active');
+ document.querySelector('#title').textContent='🧢 DOMINIC: DREAM QUEST · ADVENTURE MODE';
+ document.querySelector('#score').textContent='⭐ Stars: 0';document.querySelector('#best').textContent='WORLD 1 / 5';document.querySelector('#result').textContent='Explore, jump, collect stars, and reach the finish!';
+ play.innerHTML='<style>#domStory{max-width:1000px;margin:12px auto;padding:14px;background:linear-gradient(145deg,#111a3d,#293c70);border:3px solid #b4c8ff;border-radius:18px;font-family:system-ui,sans-serif;box-shadow:0 12px 30px #0008}#domCanvas{display:block;width:100%;height:auto;border:3px solid #fff;border-radius:12px;background:#7bc8ee;box-shadow:0 8px 22px #0006;touch-action:none}#domHud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#fff;font-weight:900;padding:8px;text-shadow:1px 2px #111}.domStoryText{background:#18244c;padding:12px;border:2px solid #91a7f0;color:#fff;line-height:1.5;border-radius:8px}.domControls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}.domControls button{min-width:70px;min-height:50px;font-size:17px;touch-action:manipulation}.domControls button:active{transform:translateY(2px)}#domToast{min-height:25px;color:#e7ff86;font-weight:bold;text-align:center}#domStory:fullscreen{max-width:none;width:100vw;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:16px;background:#101832}#domStory:fullscreen #domCanvas{width:100%;max-height:65vh;object-fit:contain}@media(max-width:520px){#domStory{padding:7px}#domHud{font-size:12px}.domControls button{min-width:58px;padding:7px}}</style><div id="domStory"><h3>🧢 DOMINIC: DREAM QUEST</h3><div id="domHud"><span id="domLevel">WORLD 1 / 5</span><span id="domCollect">⭐ 0 / 5</span><span id="domPower">⚡ SUPER DOMINIC</span><span id="domLives">❤️❤️❤️</span></div><div class="domStoryText" id="domStoryText"></div><canvas id="domCanvas" width="960" height="460" aria-label="Dominic platform adventure game"></canvas><div class="domStoryText" id="domMission">MISSION: Collect every star and reach the finish!</div><div class="domControls"><button class="choice" id="domLeft">⬅️ LEFT</button><button class="choice" id="domJump">⬆️ JUMP</button><button class="choice" id="domRight">RIGHT ➡️</button><button class="choice" id="domPowerBtn">⚡ POWER</button></div><p id="domToast">Use arrow keys or buttons. Collect the glowing stars!</p><div class="domControls"><button class="action" id="domFullscreen">⛶ FULLSCREEN</button><button class="action" id="domRestart">↻ RESTART STORY</button></div></div>';
+ const canvas=document.querySelector('#domCanvas'),ctx=canvas.getContext('2d'),story=document.querySelector('#domStory');
+ const worldWidth=2700,groundY=390;
  function build(){
-  x=1;y=4;stars=0;won=false;lives=level===0?99:3;carStep=0;items=[];cars=[];
-  for(let n=0;n<maps[level].goal;n++)items.push({x:2+(n*2)%9,y:[2,3,1,2,3,1][n%6],icon:maps[level].kind});
-  if(level>0)cars=[{x:4,y:4,icon:'🚗'},{x:8,y:4,icon:'🏎️'}];
-  document.querySelector('#domLevel').textContent='WORLD '+(level+1)+' / 5 · '+maps[level].name;document.querySelector('#domCollect').textContent='⭐ 0 / '+maps[level].goal;document.querySelector('#domPower').textContent=level===0?'⚡ SUPER DOMINIC':'🍄 POWER-UP READY';document.querySelector('#domLives').textContent=level===0?'❤️ ∞':'❤️❤️❤️';document.querySelector('#domMission').textContent='MISSION: Collect '+maps[level].goal+' items, then reach 🏁';document.querySelector('#domStoryText').textContent=maps[level].story;document.querySelector('#domToast').textContent=level===0?'Dominic can smash every obstacle in his dream!':'Jump over cars and collect every mission item!';draw();
+  if(raf)cancelAnimationFrame(raf);won=false;frame=0;camera=0;stars=0;player={x:70,y:groundY-64,vx:0,vy:0,w:38,h:64,onGround:false};items=[];cars=[];platforms=[];
+  for(let n=0;n<worlds[level].goal;n++){const px=300+n*(2100/Math.max(1,worlds[level].goal-1));items.push({x:px,y:230+(n%3)*-48,taken:false,phase:n*.8});}
+  platforms=[{x:440,y:315,w:150,h:18},{x:820,y:275,w:170,h:18},{x:1210,y:320,w:180,h:18},{x:1650,y:275,w:190,h:18},{x:2110,y:315,w:180,h:18}];
+  if(level>0)cars=[{x:690,y:groundY-38,w:92,h:38,speed:1.7},{x:1450,y:groundY-38,w:96,h:38,speed:-1.4},{x:2070,y:groundY-38,w:92,h:38,speed:1.9}];
+  document.querySelector('#domLevel').textContent='WORLD '+(level+1)+' / 5 · '+worlds[level].name;
+  document.querySelector('#domCollect').textContent='⭐ 0 / '+worlds[level].goal;
+  document.querySelector('#domPower').textContent=level===0?'⚡ SUPER DOMINIC':'✨ STAR HUNT';
+  document.querySelector('#domLives').textContent=level===0?'❤️ ∞':'❤️'.repeat(lives);
+  document.querySelector('#domStoryText').textContent=worlds[level].story;
+  document.querySelector('#domMission').textContent='MISSION: Collect '+worlds[level].goal+' stars, then reach the castle gate!';
+  document.querySelector('#domToast').textContent=level===0?'Dream power is ON! Cars cannot stop Dominic.':'Use the platforms to reach higher stars. Watch for moving cars!';
+  last=0;raf=requestAnimationFrame(loop);
  }
- function draw(){const el=document.querySelector('#domScene');if(!el)return;el.innerHTML='';for(let yy=0;yy<7;yy++)for(let xx=0;xx<12;xx++){const d=document.createElement('div');d.className='domTile '+(yy>=5?'domGround':'');if(yy===5&&xx===11)d.textContent='🏁';if((yy===3||yy===4)&&(xx===3||xx===7))d.classList.add('domBlock');const it=items.find(a=>a.x===xx&&a.y===yy);if(it)d.textContent=it.icon;const car=cars.find(a=>a.x===xx&&a.y===yy);if(car)d.textContent=car.icon;if(xx===x&&yy===y)d.innerHTML='<div class="domAvatar"><div class="domCap"></div><div class="domHair"></div><div class="domGlasses"></div><div class="domShirt"></div></div>';el.append(d);}}
- function collect(){const it=items.find(a=>a.x===x&&a.y===y);if(it){items=items.filter(a=>a!==it);stars++;document.querySelector('#domCollect').textContent='⭐ '+stars+' / '+maps[level].goal;document.querySelector('#score').textContent='⭐ Stars: '+stars+' · '+stars*100+' points';document.querySelector('#domToast').textContent='✨ STAR COLLECTED! +100 POINTS!';}}
- function nextLevel(){if(won)return;won=true;document.querySelector('#domToast').textContent=level===0?'🏆 DREAM KINGDOM SAVED! ...WAIT, WAS IT ALL A DREAM?':'🏆 MISSION COMPLETE!';const b=document.createElement('button');b.className='action';b.textContent=level===0?'💤 WAKE UP!':'➡️ NEXT WORLD';b.onclick=()=>{b.remove();if(level===maps.length-1){document.querySelector('#domStoryText').textContent='YOU DID IT! Dominic finished every mission and became the 8-bit champion!';document.querySelector('#domToast').textContent='🎉 STORY COMPLETE!';const again=document.createElement('button');again.className='action';again.textContent='PLAY AGAIN';again.onclick=()=>{level=0;build();again.remove()};play.querySelector('#domStory').append(again);return;}level++;if(level===1)document.querySelector('#domStoryText').textContent='Dominic wakes up at his desk. The super-powered kingdom was ALL A DREAM! The real adventure starts now...';build();};play.querySelector('#domStory').append(b);}
- function move(dx,dy){if(won)return;const nx=Math.max(0,Math.min(11,x+dx)),ny=Math.max(0,Math.min(4,y+dy));const car=cars.find(a=>a.x===nx&&a.y===ny);if(car&&level>0){lives--;document.querySelector('#domLives').textContent='❤️'.repeat(Math.max(0,lives))||'💫';document.querySelector('#domToast').textContent='🚗 BONK! Jump over the cars!';if(lives<=0){won=true;const retry=document.createElement('button');retry.className='action';retry.textContent='🔁 TRY LEVEL AGAIN';retry.onclick=()=>{retry.remove();build()};play.querySelector('#domStory').append(retry);}return;}x=nx;y=ny;if(level===0&&cars.some(a=>a.x===x&&a.y===y)){cars=cars.filter(a=>!(a.x===x&&a.y===y));document.querySelector('#domToast').textContent='⚡ SUPER DOMINIC SMASHES THE CAR!';}collect();carStep++;if(level>0&&carStep%3===0)cars.forEach(c=>{c.x=c.x>=10?2:c.x+1});draw();if(x===11&&y>=4){if(stars>=maps[level].goal)nextLevel();else document.querySelector('#domToast').textContent='Collect all stars before the finish flag!';}}
- function jump(){if(won)return;move(0,-2);setTimeout(()=>{if(!won)move(0,2)},180);}
- function power(){if(level===0){cars=[];document.querySelector('#domToast').textContent='⚡ DREAM BLAST! Dominic clears the road!';draw();}else{const c=cars.find(a=>Math.abs(a.x-x)<=2);if(c){cars=cars.filter(a=>a!==c);document.querySelector('#domToast').textContent='✨ POWER BLAST! Car obstacle cleared!';draw();}else move(2,0);}}
- document.querySelector('#domLeft').onclick=()=>move(-1,0);document.querySelector('#domRight').onclick=()=>move(1,0);document.querySelector('#domJump').onclick=jump;document.querySelector('#domPowerBtn').onclick=power;document.querySelector('#domRestart').onclick=()=>{level=0;build();};document.querySelector('#domFullscreen').onclick=async()=>{const el=document.querySelector('#domStory');try{if(!document.fullscreenElement){await el.requestFullscreen();document.querySelector('#domFullscreen').textContent='⛶ EXIT FULLSCREEN';}else{await document.exitFullscreen();document.querySelector('#domFullscreen').textContent='⛶ FULLSCREEN';}}catch(e){document.querySelector('#domToast').textContent='Fullscreen is not available in this browser.';}};
- const key=e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);if(e.key==='ArrowRight')move(1,0);if(e.key==='ArrowUp'||e.key===' ')jump();}};document.addEventListener('keydown',key);build();
+ function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+ function drawDominic(px,py){
+  const bob=player.onGround?Math.sin(frame*.22)*1.5:0, walk=Math.sin(frame*.35)*5;
+  ctx.save();ctx.translate(px,py+bob);
+  // Shoes and legs
+  rounded(5,47+Math.max(0,walk),13,15,4,'#26344c');rounded(22,47+Math.max(0,-walk),13,15,4,'#26344c');
+  rounded(8,34,10,18,3,'#344b70');rounded(22,34,10,18,3,'#344b70');
+  // Yellow shirt and sleeves
+  rounded(5,21,29,24,6,'#f2c928');rounded(0,23,9,16,4,'#e5b77f');rounded(30,23,9,16,4,'#e5b77f');
+  ctx.fillStyle='#d6a91c';ctx.fillRect(18,24,3,18);
+  // Neck, ears and face
+  rounded(15,15,10,10,3,'#d99c70');rounded(7,1,25,25,8,'#e7b184');ctx.fillStyle='#c98961';ctx.fillRect(6,10,3,7);ctx.fillRect(32,10,3,7);
+  // Hair
+  ctx.fillStyle='#593923';ctx.beginPath();ctx.moveTo(8,9);ctx.quadraticCurveTo(7,-3,19,-3);ctx.quadraticCurveTo(31,-5,33,7);ctx.lineTo(29,8);ctx.lineTo(27,4);ctx.lineTo(22,8);ctx.lineTo(17,5);ctx.lineTo(13,9);ctx.closePath();ctx.fill();
+  // Cap
+  rounded(5,-5,30,8,5,'#b9854a');rounded(1,1,38,5,3,'#d3a366');ctx.fillStyle='#76502f';ctx.fillRect(8,-2,24,2);
+  // Glasses with lenses
+  ctx.strokeStyle='#252b38';ctx.lineWidth=2.8;ctx.fillStyle='rgba(180,230,255,.28)';
+  ctx.fillRect(10,10,9,7);ctx.strokeRect(10,10,9,7);ctx.fillRect(22,10,9,7);ctx.strokeRect(22,10,9,7);ctx.beginPath();ctx.moveTo(19,13);ctx.lineTo(22,13);ctx.stroke();
+  ctx.fillStyle='#27232a';ctx.fillRect(14,13,2,2);ctx.fillRect(25,13,2,2);
+  // Smile
+  ctx.strokeStyle='#874f3c';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(21,19,4,0.15,Math.PI-.15);ctx.stroke();
+  ctx.restore();
+ }
+ function draw(){
+  const w=worlds[level],grad=ctx.createLinearGradient(0,0,0,460);grad.addColorStop(0,w.sky[0]);grad.addColorStop(1,w.sky[1]);ctx.fillStyle=grad;ctx.fillRect(0,0,960,460);
+  // sun, clouds and distant scenery
+  ctx.fillStyle='#fff5c2';ctx.beginPath();ctx.arc(820,78,42,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<7;i++){let cx=((i*410-camera*.22)%1200+1200)%1200-100;ctx.fillStyle='rgba(255,255,255,.72)';ctx.beginPath();ctx.arc(cx,90+(i%3)*32,23,0,7);ctx.arc(cx+25,82+(i%3)*32,30,0,7);ctx.arc(cx+52,94+(i%3)*32,21,0,7);ctx.fill();}
+  ctx.fillStyle=level===0?'#80b98b':'#a6b4a8';for(let i=0;i<9;i++){let bx=((i*360-camera*.4)%1200+1200)%1200-100;ctx.beginPath();ctx.moveTo(bx,groundY);ctx.lineTo(bx+95,220+(i%3)*28);ctx.lineTo(bx+190,groundY);ctx.fill();}
+  // ground with layered grass and dirt
+  ctx.fillStyle=w.ground;ctx.fillRect(0,groundY,960,70);ctx.fillStyle='#6c472e';ctx.fillRect(0,groundY+18,960,70);ctx.fillStyle='#8b5a36';for(let i=0;i<24;i++)ctx.fillRect((i*53-camera*.8)%1000,groundY+30+(i%3)*12,18,4);
+  ctx.fillStyle='#b2e36a';ctx.fillRect(0,groundY,960,8);
+  platforms.forEach(p=>{let sx=p.x-camera;if(sx>-220&&sx<1000){rounded(sx,p.y,p.w,p.h,5,'#805331');ctx.fillStyle='#6fc34e';ctx.fillRect(sx,p.y,p.w,7);ctx.strokeStyle='#4b382a';ctx.lineWidth=2;ctx.strokeRect(sx,p.y,p.w,p.h);}});
+  // collectible stars with glow
+  items.forEach(it=>{if(it.taken)return;let sx=it.x-camera,sy=it.y+Math.sin(frame*.09+it.phase)*7;if(sx<-40||sx>1000)return;ctx.save();ctx.shadowColor='#fff36a';ctx.shadowBlur=22;ctx.fillStyle='#ffe34f';ctx.beginPath();for(let k=0;k<10;k++){let rr=k%2?9:19,ang=-Math.PI/2+k*Math.PI/5;ctx.lineTo(sx+Math.cos(ang)*rr,sy+Math.sin(ang)*rr);}ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='#fff9bb';ctx.beginPath();ctx.arc(sx-5,sy-6,3,0,7);ctx.fill();});
+  cars.forEach(c=>{let sx=c.x-camera;if(sx>-120&&sx<1000){rounded(sx,c.y+13,c.w,c.h-13,10,'#c43f42');rounded(sx+17,c.y,c.w-32,27,12,'#e45b50');rounded(sx+25,c.y+4,22,14,3,'#bce9f5');rounded(sx+55,c.y+4,20,14,3,'#bce9f5');ctx.fillStyle='#242c3d';ctx.beginPath();ctx.arc(sx+20,c.y+34,10,0,7);ctx.arc(sx+c.w-18,c.y+34,10,0,7);ctx.fill();ctx.fillStyle='#dce7f1';ctx.beginPath();ctx.arc(sx+20,c.y+34,4,0,7);ctx.arc(sx+c.w-18,c.y+34,4,0,7);ctx.fill();}});
+  // finish gate
+  let fx=worldWidth-camera-80;ctx.fillStyle='#fff';ctx.fillRect(fx,groundY-115,7,115);ctx.fillStyle='#f5df51';ctx.fillRect(fx+7,groundY-110,78,48);ctx.fillStyle='#26314b';ctx.font='bold 19px system-ui';ctx.fillText('FINISH',fx+12,groundY-80);
+  drawDominic(player.x-camera,player.y);
+  ctx.fillStyle='rgba(10,20,40,.65)';ctx.fillRect(12,12,220,36);ctx.fillStyle='white';ctx.font='bold 17px system-ui';ctx.fillText('DISTANCE  '+Math.floor(player.x/10)+' m',24,36);
+ }
+ function collide(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+ function collect(){items.forEach(it=>{if(!it.taken&&Math.abs((player.x+player.w/2)-it.x)<29&&Math.abs((player.y+player.h/2)-it.y)<34){it.taken=true;stars++;document.querySelector('#domCollect').textContent='⭐ '+stars+' / '+worlds[level].goal;document.querySelector('#score').textContent='⭐ Stars: '+stars+' · '+(stars*100)+' points';document.querySelector('#domToast').textContent='✨ STAR COLLECTED! +100 POINTS!';}});}
+ function complete(){if(won)return;won=true;if(raf)cancelAnimationFrame(raf);document.querySelector('#domToast').textContent=level===0?'🏆 DREAM KINGDOM CLEARED! WAIT... WAS IT ALL A DREAM?':'🏆 WORLD COMPLETE!';const btn=document.createElement('button');btn.className='action';btn.textContent=level===0?'💤 WAKE UP!':level===worlds.length-1?'🎉 FINISH STORY':'➡️ NEXT WORLD';btn.onclick=()=>{btn.remove();if(level===worlds.length-1){document.querySelector('#domStoryText').textContent='YOU DID IT! Dominic completed every adventure and became the star champion!';document.querySelector('#domToast').textContent='🎉 STORY COMPLETE!';const again=document.createElement('button');again.className='action';again.textContent='PLAY AGAIN';again.onclick=()=>{again.remove();level=0;lives=3;build()};story.append(again);return;}level++;if(level===1)document.querySelector('#domStoryText').textContent='Dominic wakes up at his desk. The super-powered kingdom was ALL A DREAM! Now the real adventure begins...';build();};story.append(btn);}
+ function loseLife(){if(level===0)return; lives--;document.querySelector('#domLives').textContent='❤️'.repeat(Math.max(0,lives))||'💫';if(lives<=0){won=true;if(raf)cancelAnimationFrame(raf);document.querySelector('#domToast').textContent='💫 OUT OF LIVES! Try the world again.';const btn=document.createElement('button');btn.className='action';btn.textContent='🔁 RETRY WORLD';btn.onclick=()=>{btn.remove();lives=3;build()};story.append(btn);}else{player.x=Math.max(70,player.x-110);player.y=groundY-player.h;player.vy=0;document.querySelector('#domToast').textContent='🚗 Watch out! One life lost.';}}
+ function update(dt){
+  frame++;let dir=(held.right?1:0)-(held.left?1:0);player.vx=dir*4.6;player.x=Math.max(0,Math.min(worldWidth-player.w,player.x+player.vx));
+  if(held.jump&&player.onGround){player.vy=-13.8;player.onGround=false;held.jump=false;}
+  player.vy=Math.min(15,player.vy+.62);let oldY=player.y;player.y+=player.vy;player.onGround=false;
+  if(player.y+player.h>=groundY){player.y=groundY-player.h;player.vy=0;player.onGround=true;}
+  platforms.forEach(p=>{if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true;}});
+  cars.forEach(c=>{if(level>0){c.x+=c.speed;if(c.x<420||c.x>worldWidth-240)c.speed*=-1;if(collide(player,{x:c.x,y:c.y,w:c.w,h:c.h})){loseLife();}}});
+  if(level===0){cars=cars.filter(c=>!collide(player,{x:c.x,y:c.y,w:c.w,h:c.h}));}
+  collect();camera=Math.max(0,Math.min(worldWidth-960,player.x-300));
+  if(player.x>worldWidth-150){if(stars>=worlds[level].goal)complete();else document.querySelector('#domToast').textContent='Collect every star before the finish gate!';}
+ }
+ function loop(ts){if(won)return;let dt=Math.min(32,ts-(last||ts));last=ts;update(dt);draw();raf=requestAnimationFrame(loop);}
+ function setHold(name,on){held[name]=on;}
+ const bindHold=(id,name)=>{const el=document.querySelector('#'+id);el.onpointerdown=e=>{e.preventDefault();setHold(name,true)};['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>setHold(name,false)));};
+ bindHold('domLeft','left');bindHold('domRight','right');document.querySelector('#domJump').onpointerdown=e=>{e.preventDefault();held.jump=true;};
+ document.querySelector('#domPowerBtn').onclick=()=>{if(level===0){cars=[];document.querySelector('#domToast').textContent='⚡ DREAM BLAST! Dominic clears the road!';}else{items.filter(i=>!i.taken).slice(0,1).forEach(i=>{i.taken=true;stars++;});document.querySelector('#domCollect').textContent='⭐ '+stars+' / '+worlds[level].goal;document.querySelector('#score').textContent='⭐ Stars: '+stars+' · '+stars*100+' points';document.querySelector('#domToast').textContent='✨ STAR MAGNET! A star flies to Dominic!';}};
+ if(window.domStoryKey)document.removeEventListener('keydown',window.domStoryKey);
+ window.domStoryKey=e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')held.left=true;if(e.key==='ArrowRight')held.right=true;if(e.key==='ArrowUp'||e.key===' ')held.jump=true;}};
+ window.domStoryKeyUp=e=>{if(e.key==='ArrowLeft')held.left=false;if(e.key==='ArrowRight')held.right=false;};
+ document.addEventListener('keydown',window.domStoryKey);document.addEventListener('keyup',window.domStoryKeyUp);
+ document.querySelector('#domRestart').onclick=()=>{level=0;lives=3;build();};
+ document.querySelector('#domFullscreen').onclick=async()=>{try{if(!document.fullscreenElement){await story.requestFullscreen();document.querySelector('#domFullscreen').textContent='⛶ EXIT FULLSCREEN';}else{await document.exitFullscreen();document.querySelector('#domFullscreen').textContent='⛶ FULLSCREEN';}}catch(e){document.querySelector('#domToast').textContent='Fullscreen is not available in this browser.';}};
+ build();
 }
-
 const chaosCard=document.createElement('button');chaosCard.type='button';chaosCard.className='card';chaosCard.innerHTML='<div class="emoji">🌪️</div><h3>Chaos Arena</h3><p>Survive 10 wild levels, chase combos, and beat the final boss!</p>';chaosCard.onclick=startChaosArena;root.append(chaosCard);
 
 function startChaosArena(){
