@@ -105,6 +105,71 @@ const campusCard=document.createElement('button');campusCard.type='button';campu
 
 const gridironGameCard=document.createElement('button');gridironGameCard.type='button';gridironGameCard.className='card';gridironGameCard.innerHTML='<div class="emoji">🏈🕹️</div><h3>Gridiron Drive</h3><p>Play your own retro-style football game right here!</p>';gridironGameCard.onclick=startGridiron;root.append(gridironGameCard);
 
+
+const dominicCard=document.createElement('button');dominicCard.type='button';dominicCard.className='card';dominicCard.innerHTML='<div class="emoji">🧢</div><h3>Dominic: Dream Quest</h3><p>An 8-bit platform adventure with story missions, secrets, and levels!</p>';dominicCard.onclick=startDominicStory;root.append(dominicCard);
+
+function startDominicStory(){
+ current=-4;let level=0,x=1,y=4,coins=0,keys=0,missionDone=false,overpowered=true,won=false;
+ const maps=[
+  {name:'THE DREAM KINGDOM',story:'Dominic wakes up in a strange kingdom with incredible powers. Find 3 dream stars and reach the castle!',goal:3,enemy:'👾',ground:5},
+  {name:'WAIT... THAT WAS A DREAM?',story:'Dominic wakes up in class. The adventure was a dream! Now find his backpack and get to the bus before it leaves.',goal:2,enemy:'📚',ground:5},
+  {name:'THE HALLWAY QUEST',story:'The school hallway is full of silly obstacles. Collect 3 hall passes and find the exit.',goal:3,enemy:'🧹',ground:5},
+  {name:'THE LOST LUNCH',story:'A lunchbox has gone missing! Search the cafeteria, collect 4 lunch tokens, and find it.',goal:4,enemy:'🍎',ground:5},
+  {name:'THE FINAL BELL',story:'The final mission! Collect 5 golden stars and reach the school doors to finish Dominic’s story.',goal:5,enemy:'🏆',ground:5}
+ ];
+ const tiles=12,rows=7;
+ let items=[],hazards=[],clock=null;
+ document.querySelectorAll('.card').forEach(b=>b.classList.remove('active'));dominicCard.classList.add('active');
+ document.querySelector('#title').textContent='🧢 DOMINIC: DREAM QUEST · STORY MODE';
+ document.querySelector('#score').textContent='Stars: 0';document.querySelector('#best').textContent='Level: 1 / 5';
+ document.querySelector('#result').textContent='Story mode started!';
+ play.innerHTML='<style>#domStory{max-width:760px;margin:12px auto;padding:14px;background:#10162f;border:3px solid #8c91d6;border-radius:12px;font-family:monospace;image-rendering:pixelated}#domScene{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,42px);gap:2px;padding:5px;background:#83c9ee;border:3px solid #fff;overflow:hidden} .domTile{display:grid;place-items:center;font-size:25px;position:relative}.domGround{background:#795236;border-top:5px solid #4f9c4a}.domSky{background:#9edcf2}.domPlayer{z-index:3;filter:drop-shadow(2px 2px #222);font-size:27px}.domAvatar{position:relative;width:29px;height:36px;background:#e7bd8b;border:3px solid #5a3828;box-shadow:0 -8px 0 -1px #b98b52,0 -12px 0 -2px #715033;image-rendering:pixelated}.domAvatar:before{content:"";position:absolute;left:-5px;top:-9px;width:32px;height:7px;background:#b58b55;border:2px solid #6b4a32}.domAvatar:after{content:"";position:absolute;left:2px;top:8px;width:22px;height:7px;border:3px solid #252b39;border-radius:2px;background:transparent;box-shadow:0 0 0 1px #ddd}.domShirt{position:absolute;left:-4px;bottom:-3px;width:31px;height:15px;background:#f0d52c;border:2px solid #a58a16}.domHud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#fff;font-weight:bold;padding:8px}.domControls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}.domControls button{min-width:65px;min-height:48px;font-size:18px}.domPixel{font-family:monospace;text-shadow:2px 2px #222}.domStoryText{background:#222b50;padding:10px;border:2px solid #7887cb;color:white;line-height:1.5}#domToast{min-height:24px;color:#d8ff80;font-weight:bold}</style><div id="domStory"><h3 class="domPixel">🕹️ DOMINIC'S 8-BIT ADVENTURE</h3><div class="domHud"><span id="domLevel">LEVEL 1 / 5</span><span id="domCollect">⭐ 0 / 3</span><span id="domPower">⚡ OVERPOWERED</span></div><div class="domStoryText" id="domStoryText"></div><div id="domScene" aria-label="8-bit platform game map"></div><div class="domHud"><span id="domMission">MISSION: Collect the stars!</span><span id="domStatus">Lives: ∞</span></div><div class="domControls"><button class="choice" id="domLeft">⬅️ LEFT</button><button class="choice" id="domJump">⬆️ JUMP</button><button class="choice" id="domRight">RIGHT ➡️</button><button class="choice" id="domPowerBtn">⚡ POWER</button></div><p id="domToast">Use arrow keys or buttons. Reach the door after collecting your mission items!</p><button class="action" id="domRestart">↻ RESTART STORY</button></div>';
+ function buildLevel(){
+  const m=maps[level];x=1;y=4;coins=0;keys=0;missionDone=false;won=false;items=[];
+  for(let n=0;n<m.goal;n++)items.push({x:2+(n*3)%8,y:(n%2===0?3:2),icon:level===0?'⭐':level===1?'🎒':level===2?'🎟️':level===3?'🍎':'🌟'});
+  hazards=[{x:5,y:4,icon:m.enemy},{x:8,y:4,icon:m.enemy}];
+  document.querySelector('#domLevel').textContent='LEVEL '+(level+1)+' / 5 · '+m.name;
+  document.querySelector('#domCollect').textContent=(level===0?'⭐ ':'🎯 ')+'0 / '+m.goal;
+  document.querySelector('#domPower').textContent=level===0?'⚡ OVERPOWERED':'💪 NORMAL MODE';
+  document.querySelector('#domStatus').textContent=level===0?'Lives: ∞':'Lives: 3';
+  document.querySelector('#domMission').textContent='MISSION: Collect '+m.goal+' items, then reach 🚪';
+  document.querySelector('#domStoryText').textContent=m.story;
+  document.querySelector('#domToast').textContent=level===0?'You are SUPER DOMINIC! Power through everything!':'Watch your steps, Dominic. Complete the mission!';
+  draw();
+ }
+ function draw(){
+  const scene=document.querySelector('#domScene');if(!scene)return;scene.innerHTML='';
+  for(let yy=0;yy<rows;yy++)for(let xx=0;xx<tiles;xx++){
+   const d=document.createElement('div');d.className='domTile '+(yy>=5?'domGround':'domSky');
+   if(yy===5&&xx===11)d.textContent='🚪';
+   const item=items.find(a=>a.x===xx&&a.y===yy);if(item)d.textContent=item.icon;
+   const h=hazards.find(a=>a.x===xx&&a.y===yy);if(h)d.textContent=level===0?'💥':h.icon;
+   if(xx===x&&yy===y){d.innerHTML='<div class="domAvatar domPlayer"><div class="domShirt"></div></div>';}
+   scene.append(d);
+  }
+ }
+ function update(){document.querySelector('#domCollect').textContent=(level===0?'⭐ ':'🎯 ')+coins+' / '+maps[level].goal;document.querySelector('#domScore').textContent='';}
+ function move(dx,dy){
+  if(won)return;let nx=Math.max(0,Math.min(11,x+dx)),ny=Math.max(0,Math.min(4,y+dy));
+  if(level===0){x=nx;y=ny;const h=hazards.find(a=>a.x===x&&a.y===y);if(h){h.icon='💫';document.querySelector('#domToast').textContent='SUPER DOMINIC blasts the baddie away!';} }
+  else {const h=hazards.find(a=>a.x===nx&&a.y===ny);if(h){document.querySelector('#domToast').textContent='Bonk! Try another route.';return;}x=nx;y=ny;}
+  const item=items.find(a=>a.x===x&&a.y===y);if(item){items=items.filter(a=>a!==item);coins++;document.querySelector('#domToast').textContent='Nice! Mission item collected!';}
+  draw();document.querySelector('#domCollect').textContent=(level===0?'⭐ ':'🎯 ')+coins+' / '+maps[level].goal;
+  if(x===11&&y>=4){if(coins>=maps[level].goal){completeLevel()}else document.querySelector('#domToast').textContent='Collect all mission items before the exit!';}
+ }
+ function completeLevel(){
+  if(won)return;won=true;
+  if(level===0){document.querySelector('#domStoryText').textContent='DOMINIC SAVES THE DREAM KINGDOM! The whole screen flashes...';document.querySelector('#domToast').textContent='🏆 YOU ARE UNSTOPPABLE!';document.querySelector('#domPower').textContent='⚡ DREAM POWER';}
+  else document.querySelector('#domToast').textContent='MISSION COMPLETE!';
+  const b=document.createElement('button');b.className='action';b.textContent=level===0?'🌤️ WAKE UP!':'➡️ NEXT LEVEL';b.onclick=()=>{b.remove();if(level===0){level=1;document.querySelector('#domStoryText').textContent='Dominic opens his eyes... He is back in class. The overpowered adventure was ALL A DREAM!';document.querySelector('#domToast').textContent='💤 It was all a dream! The real adventure begins...';}else if(level===maps.length-1){document.querySelector('#domStoryText').textContent='THE END! Dominic completed every mission. You are a true 8-bit hero!';document.querySelector('#domToast').textContent='🎉 STORY COMPLETE!';return;}else level++;buildLevel();};play.querySelector('#domStory').append(b);
+ }
+ function power(){if(level===0){document.querySelector('#domToast').textContent='⚡ DREAM BLAST! Nothing can stop Dominic!';hazards=[];draw();}else{document.querySelector('#domToast').textContent='✨ Dominic gets a short speed boost!';move(2,0);}}
+ const bind=(id,fn)=>document.querySelector('#'+id).onclick=fn;
+ bind('domLeft',()=>move(-1,0));bind('domRight',()=>move(1,0));bind('domJump',()=>{move(0,-2);setTimeout(()=>move(0,2),160)});bind('domPowerBtn',power);bind('domRestart',()=>{level=0;buildLevel()});
+ const key=e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);if(e.key==='ArrowRight')move(1,0);if(e.key==='ArrowUp'||e.key===' ') {move(0,-2);setTimeout(()=>move(0,2),160)}}};
+ document.addEventListener('keydown',key);buildLevel();
+}
+
 const chaosCard=document.createElement('button');chaosCard.type='button';chaosCard.className='card';chaosCard.innerHTML='<div class="emoji">🌪️</div><h3>Chaos Arena</h3><p>Survive 10 wild levels, chase combos, and beat the final boss!</p>';chaosCard.onclick=startChaosArena;root.append(chaosCard);
 
 function startChaosArena(){
