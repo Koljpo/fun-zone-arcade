@@ -164,22 +164,35 @@ function startDominicStory(){
   ctx.restore();
  }
  function draw(){
-  const w=worlds[level],grad=ctx.createLinearGradient(0,0,0,460);grad.addColorStop(0,w.sky[0]);grad.addColorStop(1,w.sky[1]);ctx.fillStyle=grad;ctx.fillRect(0,0,960,460);
-  // sun, clouds and distant scenery
-  ctx.fillStyle='#fff5c2';ctx.beginPath();ctx.arc(820,78,42,0,Math.PI*2);ctx.fill();
-  for(let i=0;i<7;i++){let cx=((i*410-camera*.22)%1200+1200)%1200-100;ctx.fillStyle='rgba(255,255,255,.72)';ctx.beginPath();ctx.arc(cx,90+(i%3)*32,23,0,7);ctx.arc(cx+25,82+(i%3)*32,30,0,7);ctx.arc(cx+52,94+(i%3)*32,21,0,7);ctx.fill();}
-  ctx.fillStyle=level===0?'#80b98b':'#a6b4a8';for(let i=0;i<9;i++){let bx=((i*360-camera*.4)%1200+1200)%1200-100;ctx.beginPath();ctx.moveTo(bx,groundY);ctx.lineTo(bx+95,220+(i%3)*28);ctx.lineTo(bx+190,groundY);ctx.fill();}
-  // ground with layered grass and dirt
-  ctx.fillStyle=w.ground;ctx.fillRect(0,groundY,960,70);ctx.fillStyle='#6c472e';ctx.fillRect(0,groundY+18,960,70);ctx.fillStyle='#8b5a36';for(let i=0;i<24;i++)ctx.fillRect((i*53-camera*.8)%1000,groundY+30+(i%3)*12,18,4);
-  ctx.fillStyle='#b2e36a';ctx.fillRect(0,groundY,960,8);
-  platforms.forEach(p=>{let sx=p.x-camera;if(sx>-220&&sx<1000){rounded(sx,p.y,p.w,p.h,5,'#805331');ctx.fillStyle='#6fc34e';ctx.fillRect(sx,p.y,p.w,7);ctx.strokeStyle='#4b382a';ctx.lineWidth=2;ctx.strokeRect(sx,p.y,p.w,p.h);}});
-  // collectible stars with glow
-  items.forEach(it=>{if(it.taken)return;let sx=it.x-camera,sy=it.y+Math.sin(frame*.09+it.phase)*7;if(sx<-40||sx>1000)return;ctx.save();ctx.shadowColor='#fff36a';ctx.shadowBlur=22;ctx.fillStyle='#ffe34f';ctx.beginPath();for(let k=0;k<10;k++){let rr=k%2?9:19,ang=-Math.PI/2+k*Math.PI/5;ctx.lineTo(sx+Math.cos(ang)*rr,sy+Math.sin(ang)*rr);}ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='#fff9bb';ctx.beginPath();ctx.arc(sx-5,sy-6,3,0,7);ctx.fill();});
-  cars.forEach(c=>{let sx=c.x-camera;if(sx>-120&&sx<1000){rounded(sx,c.y+13,c.w,c.h-13,10,'#c43f42');rounded(sx+17,c.y,c.w-32,27,12,'#e45b50');rounded(sx+25,c.y+4,22,14,3,'#bce9f5');rounded(sx+55,c.y+4,20,14,3,'#bce9f5');ctx.fillStyle='#242c3d';ctx.beginPath();ctx.arc(sx+20,c.y+34,10,0,7);ctx.arc(sx+c.w-18,c.y+34,10,0,7);ctx.fill();ctx.fillStyle='#dce7f1';ctx.beginPath();ctx.arc(sx+20,c.y+34,4,0,7);ctx.arc(sx+c.w-18,c.y+34,4,0,7);ctx.fill();}});
-  // finish gate
+  const w=worlds[level],grad=ctx.createLinearGradient(0,0,0,460);
+  grad.addColorStop(0,'#16bce9');grad.addColorStop(.62,'#8de8f7');grad.addColorStop(1,'#d9f6df');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,960,460);
+  // Soft bright clouds like the reference world.
+  function cloud(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#fff5e8';ctx.beginPath();ctx.arc(0,12,25,0,Math.PI*2);ctx.arc(25,0,34,0,Math.PI*2);ctx.arc(58,12,27,0,Math.PI*2);ctx.arc(32,20,30,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(18,-7,20,0,Math.PI*2);ctx.arc(43,-3,19,0,Math.PI*2);ctx.fill();ctx.restore();}
+  for(let i=0;i<7;i++){let cx=((i*390-camera*.12)%1250+1250)%1250-120;cloud(cx,65+(i%3)*34,.8+(i%2)*.25);}
+  // Distant blue mountains and layered rolling hills.
+  for(let i=0;i<9;i++){let x=((i*170-camera*.18)%1500+1500)%1500-150;ctx.fillStyle=['#65c9cf','#58bbc8','#70d2c7'][i%3];ctx.beginPath();ctx.moveTo(x-100,groundY);ctx.quadraticCurveTo(x-35,220+(i%3)*15,x+30,250+(i%2)*22);ctx.quadraticCurveTo(x+85,210+(i%3)*20,x+165,groundY);ctx.fill();}
+  for(let i=0;i<6;i++){let x=((i*245-camera*.34)%1450+1450)%1450-160;let y=groundY-18+(i%2)*8;let g=ctx.createLinearGradient(x,y-150,x+100,y);g.addColorStop(0,'#a8ec52');g.addColorStop(1,'#48b83d');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-110,groundY);ctx.quadraticCurveTo(x-75,y-100,x,y-125-(i%3)*12);ctx.quadraticCurveTo(x+80,y-155,x+145,groundY);ctx.fill();ctx.fillStyle='#d2ff83';ctx.beginPath();ctx.ellipse(x-12,y-75,23,8,-.5,0,Math.PI*2);ctx.fill();}
+  // Sun glow.
+  const sun=ctx.createRadialGradient(790,88,5,790,88,75);sun.addColorStop(0,'#fff8b8');sun.addColorStop(1,'#fff8b800');ctx.fillStyle=sun;ctx.fillRect(710,8,160,160);
+  // Decorative pipes anchored to the world.
+  [520,1110,1880,2390].forEach((wx,j)=>{let x=wx-camera;if(x>-100&&x<1000){let top=groundY-(j%2?82:112),h=groundY-top;let pg=ctx.createLinearGradient(x,0,x+58,0);pg.addColorStop(0,'#087d3d');pg.addColorStop(.35,'#20d85b');pg.addColorStop(.75,'#10a84b');pg.addColorStop(1,'#075b35');ctx.fillStyle=pg;ctx.fillRect(x+7,top+18,48,h-18);ctx.fillStyle='#22dc60';ctx.fillRect(x,top,62,24);ctx.fillStyle='#08743a';ctx.fillRect(x,top+18,62,6);ctx.fillStyle='#78f77d';ctx.fillRect(x+9,top+25,5,h-32);}});
+  // Ground: bright grass above a chunky brick platform, matching the sample.
+  ctx.fillStyle='#45a92f';ctx.fillRect(0,groundY,960,70);ctx.fillStyle='#b8f15b';ctx.fillRect(0,groundY,960,9);ctx.fillStyle='#78d83e';for(let x=0;x<960;x+=24){ctx.fillRect(x,groundY-3,13,5);ctx.fillRect(x+8,groundY+9,3,4);}
+  ctx.fillStyle='#70432d';ctx.fillRect(0,groundY+18,960,70);
+  for(let row=0;row<4;row++){for(let col=0;col<13;col++){let bx=col*82-(camera*.8%82)+(row%2? -41:0);ctx.fillStyle=(row+col)%2?'#a65b35':'#87462e';ctx.fillRect(bx,groundY+19+row*17,78,14);ctx.strokeStyle='#4c302a';ctx.lineWidth=2;ctx.strokeRect(bx,groundY+19+row*17,78,14);}}
+  // Little mushrooms and flowers along the path.
+  [180,350,760,1390,1740,2250,2570].forEach((wx,j)=>{let x=wx-camera;if(x>-35&&x<995){let y=groundY-4;ctx.fillStyle='#fff0d0';ctx.fillRect(x-5,y-22,10,22);ctx.fillStyle=j%2?'#f04b91':'#e94745';ctx.beginPath();ctx.ellipse(x,y-23,18,11,0,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-7,y-26,4,0,7);ctx.arc(x+5,y-29,4,0,7);ctx.fill();}});
+  // Platforms and their grassy tops.
+  platforms.forEach(p=>{let sx=p.x-camera;if(sx>-220&&sx<1000){rounded(sx,p.y,p.w,p.h,4,'#a65b32');ctx.fillStyle='#7bd344';ctx.fillRect(sx,p.y,p.w,8);ctx.fillStyle='#4e8e36';ctx.fillRect(sx,p.y+8,p.w,4);ctx.strokeStyle='#70432d';ctx.lineWidth=2;ctx.strokeRect(sx,p.y,p.w,p.h);}});
+  // Gold coin collectibles with a bright embossed center.
+  items.forEach(it=>{if(it.taken)return;let sx=it.x-camera,sy=it.y+Math.sin(frame*.09+it.phase)*6;if(sx<-40||sx>1000)return;ctx.save();ctx.shadowColor='#ffdf35';ctx.shadowBlur=18;let cg=ctx.createRadialGradient(sx-6,sy-7,2,sx,sy,19);cg.addColorStop(0,'#fff78b');cg.addColorStop(.45,'#ffcf25');cg.addColorStop(1,'#df8500');ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(sx,sy,15,19,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff18a';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#b97900';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('★',sx,sy+6);ctx.restore();});
+  // Moving cars in the school/town chapters.
+  cars.forEach(c=>{let sx=c.x-camera;if(sx>-120&&sx<1000){rounded(sx,c.y+13,c.w,c.h-13,10,'#e34b42');rounded(sx+13,c.y,c.w-25,28,12,'#ff7655');rounded(sx+22,c.y+4,22,14,3,'#bceefa');rounded(sx+52,c.y+4,20,14,3,'#bceefa');ctx.fillStyle='#242c3d';ctx.beginPath();ctx.arc(sx+20,c.y+34,10,0,7);ctx.arc(sx+c.w-18,c.y+34,10,0,7);ctx.fill();}});
+  // Finish flag and Dominic.
   let fx=worldWidth-camera-80;ctx.fillStyle='#fff';ctx.fillRect(fx,groundY-115,7,115);ctx.fillStyle='#f5df51';ctx.fillRect(fx+7,groundY-110,78,48);ctx.fillStyle='#26314b';ctx.font='bold 19px system-ui';ctx.fillText('FINISH',fx+12,groundY-80);
   drawDominic(player.x-camera,player.y);
-  ctx.fillStyle='rgba(10,20,40,.65)';ctx.fillRect(12,12,220,36);ctx.fillStyle='white';ctx.font='bold 17px system-ui';ctx.fillText('DISTANCE  '+Math.floor(player.x/10)+' m',24,36);
+  ctx.fillStyle='rgba(9,45,70,.68)';ctx.fillRect(12,12,220,36);ctx.fillStyle='white';ctx.font='bold 17px system-ui';ctx.fillText('DISTANCE  '+Math.floor(player.x/10)+' m',24,36);
  }
  function collide(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
  function collect(){items.forEach(it=>{if(!it.taken&&Math.abs((player.x+player.w/2)-it.x)<29&&Math.abs((player.y+player.h/2)-it.y)<34){it.taken=true;stars++;document.querySelector('#domCollect').textContent='⭐ '+stars+' / '+worlds[level].goal;document.querySelector('#score').textContent='⭐ Stars: '+stars+' · '+(stars*100)+' points';document.querySelector('#domToast').textContent='✨ STAR COLLECTED! +100 POINTS!';}});}
