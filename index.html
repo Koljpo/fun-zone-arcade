@@ -121,6 +121,16 @@ function startDominicStory(){
   {name:'THE HALLWAY RUN',story:'The school hallway is a platform adventure. Leap over carts and collect every star!',goal:6,sky:['#a8c8e8','#f1f4f8'],ground:'#7d8796',kind:'🎟️'},
   {name:'THE LOST LUNCH',story:'A delivery car dropped lunch tokens all over town. Collect the stars and find the lunchbox!',goal:6,sky:['#80c8ef','#f2e4c9'],ground:'#568d52',kind:'🍎'},
   {name:'THE FINAL BELL',story:'The final race! Collect all the golden stars, avoid traffic, and reach the finish gate!',goal:8,sky:['#f3a96f','#ffe6b0'],ground:'#527c4a',kind:'🌟'}
+ ,
+  {name:'THE WATERFALL TRAIL',story:'Follow the sparkling river! Hop across floating platforms, collect every star, and find the rainbow bridge.',goal:7,sky:['#5ec8ec','#d8f8ff'],ground:'#438e63',kind:'💧'},
+  {name:'THE CANDY CAVES',story:'A colorful cave is full of surprises. Climb the ledges, dodge the rolling candy carts, and gather the stars!',goal:7,sky:['#7469b8','#e9c8f4'],ground:'#66518b',kind:'🍬'},
+  {name:'THE DESERT DASH',story:'Cross the sunny dunes! Watch your steps, jump over the moving carts, and collect the golden stars.',goal:8,sky:['#f4bd72','#fff0bf'],ground:'#bd8a42',kind:'🌵'},
+  {name:'THE SNOWY SUMMIT',story:'Brrr! Climb the icy mountain, leap between snowy platforms, and reach the cozy summit gate.',goal:8,sky:['#8bc9ee','#f4fbff'],ground:'#9bb8c9',kind:'❄️'},
+  {name:'THE ROOFTOP RUN',story:'Race across the rooftops! Time your jumps carefully and collect every star above the city streets.',goal:9,sky:['#f39b89','#f9d4bb'],ground:'#59677c',kind:'🏙️'},
+  {name:'THE SPACE STATION',story:'Blast into space! Float between platforms, gather cosmic stars, and find the launch portal.',goal:9,sky:['#151c55','#6354a5'],ground:'#555b91',kind:'🚀'},
+  {name:'THE JUNGLE TEMPLE',story:'Explore the hidden jungle temple. Leap over tricky paths, dodge the carts, and unlock the ancient gate.',goal:10,sky:['#38a88d','#c7ed9c'],ground:'#39764b',kind:'🌴'},
+  {name:'THE DREAM REMATCH',story:'The dream world returns! Dominic gets his power back for one last super-powered challenge.',goal:10,sky:['#6c8cf0','#f4b7ee'],ground:'#4c9a67',kind:'⚡'},
+  {name:'THE GRAND ADVENTURE',story:'The ultimate adventure! Collect every star across the longest course and reach the golden finish gate.',goal:12,sky:['#28b9dc','#ffe3a4'],ground:'#438d4d',kind:'🏆'}
  ];
  let items=[],cars=[],platforms=[];
  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));dominicCard.classList.add('active');
@@ -134,7 +144,7 @@ function startDominicStory(){
   for(let n=0;n<worlds[level].goal;n++){const px=300+n*(2100/Math.max(1,worlds[level].goal-1));items.push({x:px,y:230+(n%3)*-48,taken:false,phase:n*.8});}
   platforms=[{x:440,y:315,w:150,h:18},{x:820,y:275,w:170,h:18},{x:1210,y:320,w:180,h:18},{x:1650,y:275,w:190,h:18},{x:2110,y:315,w:180,h:18}];
   if(level>0)cars=[{x:690,y:groundY-38,w:92,h:38,speed:1.7},{x:1450,y:groundY-38,w:96,h:38,speed:-1.4},{x:2070,y:groundY-38,w:92,h:38,speed:1.9}];
-  document.querySelector('#domLevel').textContent='WORLD '+(level+1)+' / 5 · '+worlds[level].name;
+  document.querySelector('#domLevel').textContent='WORLD '+(level+1)+' / '+worlds.length+' · '+worlds[level].name;
   document.querySelector('#domCollect').textContent='⭐ 0 / '+worlds[level].goal;
   document.querySelector('#domPower').textContent=level===0?'⚡ SUPER DOMINIC':'✨ STAR HUNT';
   document.querySelector('#domLives').textContent=level===0?'❤️ ∞':'❤️'.repeat(lives);
