@@ -79,6 +79,10 @@ footer{letter-spacing:.12em}
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
+/* Dominic featured as the arcade's main game */
+.games>.card:first-child{grid-column:1/-1;min-height:175px;border:2px solid #c9ff62;background:linear-gradient(115deg,#344d75,#20264c 58%,#3a326d);box-shadow:0 0 28px #c9ff6233,0 14px 35px #0006}
+.games>.card:first-child h3{font-size:1.35rem;color:#eaffb5}
+.games>.card:first-child .emoji{width:60px;height:60px;font-size:2.8rem}
 </style></head><body><main class="wrap"><header><div class="tag">WELCOME TO YOUR</div><h1>FUN ZONE <span>ARCADE</span> 🎮</h1><p>LEVEL UP YOUR FUN · 39 arcade games + football challenges. Pick a game and chase your high score!</p><div class="hero-pills"><span>⚡ INSTANT PLAY</span><span>🏆 HIGH SCORE HUNT</span><span>🎮 ARCADE MODE</span></div></header>
 <div class="hero-pills" id="arcadeToolbar"><button class="choice" id="dailyPlay">🌟 DAILY CHALLENGE</button><button class="choice" id="randomPlay">🎲 RANDOM GAME</button><button class="choice" id="soundToggle">🔊 SOUND ON</button></div>\n<h2>🎲 Choose your game <span style="color:#c9ff62;font-size:.75em">· LET'S PLAY</span></h2><nav class="games" id="games"></nav>
 <section class="panel"><div class="stat" id="score">Score: 0</div><div class="stat" id="best">Best: 0</div><h2 id="title">Choose a game to begin!</h2><div id="play"><div class="big">🕹️</div><p>Pick any game card above to start playing.</p></div><p id="result" aria-live="polite">Ready when you are!</p></section><section class="panel" id="arcadeExtras" style="margin-top:18px"><h2>🏅 ARCADE TROPHY ROOM</h2><p>Unlock trophies as you play. Your progress is saved on this device!</p><div id="trophyShelf" class="games" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:12px 0"></div><div class="hero-pills"><span id="trophyCount">🏅 0 / 5 TROPHIES</span><span id="winCount">🏆 0 TOTAL WINS</span></div></section><footer>FUN ZONE ARCADE · Have fun! ✨</footer></main>
@@ -106,7 +110,7 @@ const campusCard=document.createElement('button');campusCard.type='button';campu
 const gridironGameCard=document.createElement('button');gridironGameCard.type='button';gridironGameCard.className='card';gridironGameCard.innerHTML='<div class="emoji">🏈🕹️</div><h3>Gridiron Drive</h3><p>Play your own retro-style football game right here!</p>';gridironGameCard.onclick=startGridiron;root.append(gridironGameCard);
 
 
-const dominicCard=document.createElement('button');dominicCard.type='button';dominicCard.className='card';dominicCard.innerHTML='<div class="emoji">🧢</div><h3>Dominic: Dream Quest</h3><p>An 8-bit platform adventure with story missions, secrets, and levels!</p>';dominicCard.onclick=startDominicStory;root.append(dominicCard);
+const dominicCard=document.createElement('button');dominicCard.type='button';dominicCard.className='card';dominicCard.innerHTML='<div class="emoji">🧢</div><h3>Dominic: Dream Quest</h3><p>An 8-bit platform adventure with story missions, secrets, and levels!</p>';dominicCard.onclick=startDominicStory;dominicCard.innerHTML='<div style="display:inline-block;padding:4px 9px;margin-bottom:8px;border-radius:99px;background:#c9ff62;color:#182033;font-size:.68rem;font-weight:1000;letter-spacing:.1em">⭐ MAIN GAME</div><div class="emoji">🧢</div><h3>Dominic: Dream Quest</h3><p>Your featured story adventure! Explore five worlds, collect coins, and complete missions.</p>';root.insertBefore(dominicCard,root.firstChild);
 
 function startDominicStory(){
  current=-4;
@@ -222,6 +226,8 @@ function startDominicStory(){
  document.querySelector('#domFullscreen').onclick=async()=>{try{if(!document.fullscreenElement){await story.requestFullscreen();document.querySelector('#domFullscreen').textContent='⛶ EXIT FULLSCREEN';}else{await document.exitFullscreen();document.querySelector('#domFullscreen').textContent='⛶ FULLSCREEN';}}catch(e){document.querySelector('#domToast').textContent='Fullscreen is not available in this browser.';}};
  build();
 }
+/* Dominic: Dream Quest is the featured game and opens automatically. */
+startDominicStory();
 const chaosCard=document.createElement('button');chaosCard.type='button';chaosCard.className='card';chaosCard.innerHTML='<div class="emoji">🌪️</div><h3>Chaos Arena</h3><p>Survive 10 wild levels, chase combos, and beat the final boss!</p>';chaosCard.onclick=startChaosArena;root.append(chaosCard);
 
 function startChaosArena(){
