@@ -132,7 +132,7 @@ function startDominicStory(){
   {name:'THE DREAM REMATCH',story:'The dream world returns! Dominic gets his power back for one last super-powered challenge.',goal:10,sky:['#6c8cf0','#f4b7ee'],ground:'#4c9a67',kind:'⚡'},
   {name:'THE GRAND ADVENTURE',story:'The ultimate adventure! Collect every star across the longest course and reach the golden finish gate.',goal:12,sky:['#28b9dc','#ffe3a4'],ground:'#438d4d',kind:'🏆'}
  ];
- let items=[],cars=[],platforms=[];
+ let items=[],cars=[],platforms=[],enemies=[],powerups=[],shield=0,combo=0;
  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));dominicCard.classList.add('active');
  document.querySelector('#title').textContent='🧢 DOMINIC: DREAM QUEST · ADVENTURE MODE';
  document.querySelector('#score').textContent='⭐ Stars: 0';document.querySelector('#best').textContent='WORLD 1 / 5';document.querySelector('#result').textContent='Explore, jump, collect stars, and reach the finish!';
@@ -140,10 +140,12 @@ function startDominicStory(){
  const canvas=document.querySelector('#domCanvas'),ctx=canvas.getContext('2d'),story=document.querySelector('#domStory');
  const worldWidth=2700,groundY=390;
  function build(){
-  if(raf)cancelAnimationFrame(raf);won=false;frame=0;camera=0;stars=0;player={x:70,y:groundY-64,vx:0,vy:0,w:38,h:64,onGround:false};items=[];cars=[];platforms=[];
+  if(raf)cancelAnimationFrame(raf);won=false;frame=0;camera=0;stars=0;player={x:70,y:groundY-64,vx:0,vy:0,w:38,h:64,onGround:false};items=[];cars=[];platforms=[];enemies=[];powerups=[];shield=0;combo=0;
   for(let n=0;n<worlds[level].goal;n++){const px=300+n*(2100/Math.max(1,worlds[level].goal-1));items.push({x:px,y:230+(n%3)*-48,taken:false,phase:n*.8});}
   platforms=[{x:440,y:315,w:150,h:18},{x:820,y:275,w:170,h:18},{x:1210,y:320,w:180,h:18},{x:1650,y:275,w:190,h:18},{x:2110,y:315,w:180,h:18}];
   if(level>0)cars=[{x:690,y:groundY-38,w:92,h:38,speed:1.7},{x:1450,y:groundY-38,w:96,h:38,speed:-1.4},{x:2070,y:groundY-38,w:92,h:38,speed:1.9}];
+  for(let n=0;n<Math.min(3,1+Math.floor(level/2));n++)enemies.push({x:570+n*720,y:groundY-30,w:30,h:28,speed:n%2?1.5:-1.3,lo:480+n*720,hi:900+n*720,alive:true});
+  if(level>0){powerups.push({x:1050,y:groundY-95,type:'shield',taken:false});powerups.push({x:1850,y:groundY-125,type:'boost',taken:false});}
   document.querySelector('#domLevel').textContent='WORLD '+(level+1)+' / '+worlds.length+' · '+worlds[level].name;
   document.querySelector('#domCollect').textContent='⭐ 0 / '+worlds[level].goal;
   document.querySelector('#domPower').textContent=level===0?'⚡ SUPER DOMINIC':'✨ STAR HUNT';
@@ -203,6 +205,9 @@ function startDominicStory(){
   platforms.forEach(p=>{let sx=p.x-camera;if(sx>-220&&sx<1000){rounded(sx,p.y,p.w,p.h,4,'#a65b32');ctx.fillStyle='#7bd344';ctx.fillRect(sx,p.y,p.w,8);ctx.fillStyle='#4e8e36';ctx.fillRect(sx,p.y+8,p.w,4);ctx.strokeStyle='#70432d';ctx.lineWidth=2;ctx.strokeRect(sx,p.y,p.w,p.h);}});
   // Gold coin collectibles with a bright embossed center.
   items.forEach(it=>{if(it.taken)return;let sx=it.x-camera,sy=it.y+Math.sin(frame*.09+it.phase)*6;if(sx<-40||sx>1000)return;ctx.save();ctx.shadowColor='#ffdf35';ctx.shadowBlur=18;let cg=ctx.createRadialGradient(sx-6,sy-7,2,sx,sy,19);cg.addColorStop(0,'#fff78b');cg.addColorStop(.45,'#ffcf25');cg.addColorStop(1,'#df8500');ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(sx,sy,15,19,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff18a';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#b97900';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('★',sx,sy+6);ctx.restore();});
+  // Power-ups and roaming dream critters.
+  enemies.forEach(e=>{if(!e.alive)return;let x=e.x-camera;if(x>-50&&x<1010){ctx.save();ctx.translate(x,e.y);ctx.fillStyle='#7c42c5';ctx.beginPath();ctx.ellipse(15,16,16,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(7,10,5,6);ctx.fillRect(19,10,5,6);ctx.fillStyle='#222';ctx.fillRect(9,12,2,3);ctx.fillRect(21,12,2,3);ctx.fillStyle='#e7a8ff';ctx.fillRect(3,25,7,3);ctx.fillRect(20,25,7,3);ctx.restore();}});
+  powerups.forEach(p=>{if(p.taken)return;let x=p.x-camera;if(x>-40&&x<1000){ctx.save();ctx.shadowColor=p.type==='shield'?'#6bdcff':'#ff9b36';ctx.shadowBlur=20;ctx.fillStyle=p.type==='shield'?'#4bdcff':'#ff9b36';ctx.beginPath();ctx.arc(x,p.y,17,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText(p.type==='shield'?'🛡️':'⚡',x,p.y+7);ctx.restore();}});
   // Moving cars in the school/town chapters.
   cars.forEach(c=>{let sx=c.x-camera;if(sx>-120&&sx<1000){rounded(sx,c.y+13,c.w,c.h-13,10,'#e34b42');rounded(sx+13,c.y,c.w-25,28,12,'#ff7655');rounded(sx+22,c.y+4,22,14,3,'#bceefa');rounded(sx+52,c.y+4,20,14,3,'#bceefa');ctx.fillStyle='#242c3d';ctx.beginPath();ctx.arc(sx+20,c.y+34,10,0,7);ctx.arc(sx+c.w-18,c.y+34,10,0,7);ctx.fill();}});
   // Finish flag and Dominic.
@@ -220,7 +225,9 @@ function startDominicStory(){
   player.vy=Math.min(15,player.vy+.62);let oldY=player.y;player.y+=player.vy;player.onGround=false;
   if(player.y+player.h>=groundY){player.y=groundY-player.h;player.vy=0;player.onGround=true;}
   platforms.forEach(p=>{if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true;}});
-  cars.forEach(c=>{if(level>0){c.x+=c.speed;if(c.x<420||c.x>worldWidth-240)c.speed*=-1;if(collide(player,{x:c.x,y:c.y,w:c.w,h:c.h})){loseLife();}}});
+  cars.forEach(c=>{if(level>0){c.x+=c.speed;if(c.x<420||c.x>worldWidth-240)c.speed*=-1;if(collide(player,{x:c.x,y:c.y,w:c.w,h:c.h})){if(shield){shield=0;document.querySelector('#domPower').textContent='✨ STAR HUNT';document.querySelector('#domToast').textContent='🛡️ SHIELD BLOCKED THE BUMP!';c.x+=c.speed*80;}else loseLife();}}});
+  enemies.forEach(e=>{if(!e.alive)return;e.x+=e.speed;if(e.x<e.lo||e.x>e.hi)e.speed*=-1;if(collide(player,{x:e.x,y:e.y,w:e.w,h:e.h})){if(player.vy>1&&player.y+player.h<e.y+e.h*.7){e.alive=false;player.vy=-9;combo++;document.querySelector('#score').textContent='⭐ Stars: '+stars+' · '+(stars*100+combo*250)+' points';document.querySelector('#domToast').textContent='💥 STOMP! +250 BONUS'+(combo>1?' · '+combo+' COMBO!':'');}else if(shield){shield=0;document.querySelector('#domPower').textContent='✨ STAR HUNT';e.alive=false;document.querySelector('#domToast').textContent='🛡️ SHIELD SAVED YOU!';}else loseLife();}});
+  powerups.forEach(p=>{if(!p.taken&&collide(player,{x:p.x-16,y:p.y-16,w:32,h:32})){p.taken=true;if(p.type==='shield'){shield=1;document.querySelector('#domPower').textContent='🛡️ SHIELD READY';document.querySelector('#domToast').textContent='🛡️ SHIELD POWER-UP! One bump is blocked.';}else{player.vx=7;player.vy=-8;document.querySelector('#domToast').textContent='⚡ SPEED BOOST! ZOOM!';}}});
   if(level===0){cars=cars.filter(c=>!collide(player,{x:c.x,y:c.y,w:c.w,h:c.h}));}
   collect();camera=Math.max(0,Math.min(worldWidth-960,player.x-300));
   if(player.x>worldWidth-150){if(stars>=worlds[level].goal)complete();else document.querySelector('#domToast').textContent='Collect every star before the finish gate!';}
